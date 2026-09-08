@@ -3,20 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Accessibility mapping and reporting API for Accessible India 360
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: places
+  - name: reports
+  - name: dashboard
+  - name: knowledge
+  - name: storage
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +27,402 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /places:
+    get:
+      operationId: listPlaces
+      tags: [places]
+      summary: Search mapped places
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Disability"
+        - $ref: "#/components/parameters/Status"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Locality"
+      responses:
+        "200":
+          description: Mapped places
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Place"
+  /places/{placeId}:
+    get:
+      operationId: getPlace
+      tags: [places]
+      summary: Get a place and its accessibility evidence
+      parameters:
+        - $ref: "#/components/parameters/PlaceId"
+      responses:
+        "200":
+          description: Place details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlaceDetail"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List recent community reports
+      parameters:
+        - name: placeId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+    post:
+      operationId: createReport
+      tags: [reports]
+      summary: Submit an accessibility report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Report submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+  /reports/{reportId}/verify:
+    post:
+      operationId: verifyReport
+      tags: [reports]
+      summary: Add a community verification signal
+      parameters:
+        - $ref: "#/components/parameters/ReportId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerificationInput"
+      responses:
+        "200":
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get civic accessibility summary metrics
+      responses:
+        "200":
+          description: Summary metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent platform activity
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Activity"
+  /knowledge-base:
+    get:
+      operationId: listKnowledgeBase
+      tags: [knowledge]
+      summary: Search accessibility guidance
+      parameters:
+        - $ref: "#/components/parameters/Search"
+      responses:
+        "200":
+          description: Guidance articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeArticle"
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadInput"
+      responses:
+        "200":
+          description: Presigned upload details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResponse"
 components:
+  parameters:
+    Search:
+      name: q
+      in: query
+      schema:
+        type: string
+    Disability:
+      name: disability
+      in: query
+      schema:
+        type: string
+    Status:
+      name: status
+      in: query
+      schema:
+        type: string
+    Category:
+      name: category
+      in: query
+      schema:
+        type: string
+    Locality:
+      name: locality
+      in: query
+      schema:
+        type: string
+    PlaceId:
+      name: placeId
+      in: path
+      required: true
+      schema:
+        type: string
+    ReportId:
+      name: reportId
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    AccessibilityScores:
+      type: object
+      required: [mobility, visual, hearing, cognitive, communication]
+      properties:
+        mobility: { type: integer, minimum: 0, maximum: 100 }
+        visual: { type: integer, minimum: 0, maximum: 100 }
+        hearing: { type: integer, minimum: 0, maximum: 100 }
+        cognitive: { type: integer, minimum: 0, maximum: 100 }
+        communication: { type: integer, minimum: 0, maximum: 100 }
+    Place:
+      type: object
       required:
+        - id
+        - name
+        - category
+        - address
+        - locality
+        - city
+        - state
         - status
-
+        - scores
+        - lastVerified
+        - verificationLabel
+        - demo
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string }
+        address: { type: string }
+        locality: { type: string }
+        city: { type: string }
+        state: { type: string }
+        status: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        scores:
+          $ref: "#/components/schemas/AccessibilityScores"
+        lastVerified: { type: string }
+        verificationLabel: { type: string }
+        demo: { type: boolean }
+        features:
+          type: array
+          items: { type: string }
+    PlaceDetail:
+      allOf:
+        - $ref: "#/components/schemas/Place"
+        - type: object
+          required: [observations, reports]
+          properties:
+            observations:
+              type: array
+              items:
+                $ref: "#/components/schemas/Observation"
+            reports:
+              type: array
+              items:
+                $ref: "#/components/schemas/Report"
+            recommendation:
+              type: ["string", "null"]
+    Observation:
+      type: object
+      required: [category, label, state, detail]
+      properties:
+        category: { type: string }
+        label: { type: string }
+        state: { type: string }
+        detail: { type: string }
+        updatedAt: { type: string }
+    Report:
+      type: object
+      required:
+        - id
+        - placeId
+        - placeName
+        - barrier
+        - category
+        - affectedGroups
+        - status
+        - severity
+        - confidence
+        - description
+        - createdAt
+        - verificationCount
+        - demo
+      properties:
+        id: { type: string }
+        placeId: { type: string }
+        placeName: { type: string }
+        barrier: { type: string }
+        category: { type: string }
+        affectedGroups:
+          type: array
+          items: { type: string }
+        status: { type: string }
+        severity: { type: string }
+        confidence: { type: integer, minimum: 0, maximum: 100 }
+        description: { type: string }
+        photoUrls:
+          type: array
+          items: { type: string }
+        aiAssessment:
+          type: ["string", "null"]
+        recommendation:
+          type: ["string", "null"]
+        createdAt: { type: string }
+        verificationCount: { type: integer, minimum: 0 }
+        demo: { type: boolean }
+    ReportInput:
+      type: object
+      required: [placeId, placeName, category, barrier, affectedGroups, description]
+      properties:
+        placeId: { type: string }
+        placeName: { type: string }
+        category: { type: string }
+        barrier: { type: string }
+        affectedGroups:
+          type: array
+          minItems: 1
+          items: { type: string }
+        description: { type: string, minLength: 10 }
+        photoUrls:
+          type: array
+          items: { type: string }
+        measurements:
+          type: ["string", "null"]
+    VerificationInput:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [still-accurate, barrier-resolved, barrier-still-exists, outdated]
+    DashboardSummary:
+      type: object
+      required: [totalPlaces, accessiblePlaces, partialPlaces, unresolvedBarriers, resolvedBarriers, activeContributors, wards]
+      properties:
+        totalPlaces: { type: integer }
+        accessiblePlaces: { type: integer }
+        partialPlaces: { type: integer }
+        unresolvedBarriers: { type: integer }
+        resolvedBarriers: { type: integer }
+        activeContributors: { type: integer }
+        wards:
+          type: array
+          items:
+            $ref: "#/components/schemas/WardSummary"
+    WardSummary:
+      type: object
+      required: [name, score, places]
+      properties:
+        name: { type: string }
+        score: { type: integer }
+        places: { type: integer }
+    Activity:
+      type: object
+      required: [id, title, detail, timestamp, type]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        detail: { type: string }
+        timestamp: { type: string }
+        type: { type: string }
+    KnowledgeArticle:
+      type: object
+      required: [id, title, summary, category, source]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        summary: { type: string }
+        category: { type: string }
+        source: { type: string }
+    UploadInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+        contentType: { type: string }
+    UploadResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }

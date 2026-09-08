@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Accessible India 360"
+description = "A mobile-first accessibility mapping and reporting platform for discovering, documenting, and improving public spaces across India."
+version = "1.0.0"
+id = "artifacts/accessible-india-360"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21412
+
+[services.development]
+run = "pnpm --filter @workspace/accessible-india-360 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/accessible-india-360", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/accessible-india-360/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21412"
+BASE_PATH = "/"
