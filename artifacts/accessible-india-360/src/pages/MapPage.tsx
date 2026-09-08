@@ -168,7 +168,7 @@ export default function MapPage() {
                   </Button>
                 </Link>
                 <Button variant="outline" size="icon" className="shrink-0" asChild>
-                  <a href={`https://maps.google.com/?q=${selectedPlace.latitude},${selectedPlace.longitude}`} target="_blank" rel="noreferrer" aria-label="Get directions">
+                  <a href={`https://www.openstreetmap.org/?mlat=${selectedPlace.latitude}&mlon=${selectedPlace.longitude}#map=18/${selectedPlace.latitude}/${selectedPlace.longitude}`} target="_blank" rel="noreferrer" aria-label="View location on OpenStreetMap">
                     <Navigation2 className="h-4 w-4" />
                   </a>
                 </Button>

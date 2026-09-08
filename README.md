@@ -5,7 +5,7 @@ Accessible India 360 is a mobile-first civic accessibility platform for India. I
 ## Working MVP
 
 - Public landing experience with live civic metrics
-- Searchable coordinate-based accessibility map
+- Searchable Leaflet map powered by OpenStreetMap
 - Twenty clearly labelled demo places in the imaginary city of Navanagar
 - Disability-specific mobility, visual, hearing, cognitive, and communication scores
 - Rich place profiles with evidence, observations, recommendations, and freshness dates
@@ -56,7 +56,7 @@ The current MVP returns a safe AI-assisted assessment label and recommendation. 
 
 ## Map integration
 
-The MVP uses a responsive coordinate-based map canvas that plots real latitude/longitude-style demo data without requiring a commercial map key. It can later be replaced by an OpenStreetMap-compatible renderer while preserving the place API.
+The app uses Leaflet with OpenStreetMap tiles and plots accessibility places from their stored latitude and longitude values. It requires no commercial map key. OpenStreetMap attribution remains visible on the map.
 
 ## Run on Replit
 

@@ -34,7 +34,7 @@ A mobile-first civic platform for discovering, reporting, verifying, and improvi
 
 - Accessibility is represented by disability-specific scores, never only one binary label.
 - Community and AI outputs are clearly separated from formal legal certification.
-- The MVP map uses a coordinate-based interactive canvas and needs no external map key.
+- The map uses Leaflet with OpenStreetMap tiles and needs no external map key.
 - Demo records are explicitly labelled and use the imaginary city of Navanagar.
 
 ## Product
