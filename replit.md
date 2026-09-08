@@ -1,15 +1,17 @@
-# [Project name]
+# Accessible India 360
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A mobile-first civic platform for discovering, reporting, verifying, and improving accessibility in Indian public spaces.
 
 ## Run & Operate
 
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/accessible-india-360 run dev` — run the web app through its managed workflow
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
+- Auth and uploads use Replit-managed Clerk and App Storage environment variables.
 
 ## Stack
 
@@ -22,23 +24,33 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/accessible-india-360` — React/Vite web app
+- `artifacts/api-server/src/routes/accessibility.ts` — domain API
+- `lib/api-spec/openapi.yaml` — API contract
+- `lib/db/src/schema` — Drizzle schema
+- `artifacts/accessible-india-360/src/index.css` — design tokens and global styles
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Accessibility is represented by disability-specific scores, never only one binary label.
+- Community and AI outputs are clearly separated from formal legal certification.
+- The MVP map uses a coordinate-based interactive canvas and needs no external map key.
+- Demo records are explicitly labelled and use the imaginary city of Navanagar.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Users can explore mapped places, compare mobility/visual/hearing/cognitive/communication scores, inspect evidence, submit reports with images, verify reports, view civic metrics, and search audit-grounded guidance.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Design around the lived experience and agency of persons with disabilities.
+- Do not rely on colour alone for status.
+- Never present AI output as official accessibility certification.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Change `lib/api-spec/openapi.yaml` first, then run codegen before changing API consumers.
+- Keep Clerk proxy middleware before JSON body parsing.
 
 ## Pointers
 
