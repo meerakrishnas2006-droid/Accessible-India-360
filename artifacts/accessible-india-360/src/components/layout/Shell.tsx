@@ -14,7 +14,7 @@ import {
   Activity,
   HeartHandshake
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -57,19 +57,22 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       {mainNavItems.map((item) => {
         const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
         return (
-          <Link key={item.href} href={item.href}>
-            <Button
-              variant={isActive ? "secondary" : "ghost"}
-              className={cn(
-                "justify-start gap-2", 
-                mobile ? "w-full text-lg h-12" : "text-sm",
-                isActive ? "bg-secondary text-secondary-foreground" : "text-foreground/70 hover:text-foreground hover:bg-muted"
-              )}
-              onClick={() => mobile && setMobileMenuOpen(false)}
-            >
-              <item.icon className={cn("h-5 w-5", isActive ? "text-secondary-foreground" : "text-muted-foreground")} />
-              {item.label}
-            </Button>
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={isActive ? "page" : undefined}
+            className={cn(
+              buttonVariants({ variant: isActive ? "secondary" : "ghost" }),
+              "justify-start gap-2",
+              mobile ? "w-full text-lg h-12" : "text-sm",
+              isActive
+                ? "bg-secondary text-secondary-foreground"
+                : "text-foreground/70 hover:text-foreground hover:bg-muted",
+            )}
+            onClick={() => mobile && setMobileMenuOpen(false)}
+          >
+            <item.icon className={cn("h-5 w-5", isActive ? "text-secondary-foreground" : "text-muted-foreground")} />
+            {item.label}
           </Link>
         );
       })}
@@ -122,11 +125,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               />
             ) : (
               <div className="flex items-center gap-2">
-                <Link href="/sign-in">
-                  <Button variant="ghost" className="hidden sm:flex">Log in</Button>
+                <Link
+                  href="/sign-in"
+                  className={cn(buttonVariants({ variant: "ghost" }), "hidden sm:flex")}
+                >
+                  Log in
                 </Link>
-                <Link href="/sign-up">
-                  <Button className="rounded-xl shadow-xs">Join</Button>
+                <Link
+                  href="/sign-up"
+                  className={cn(buttonVariants(), "rounded-xl shadow-xs")}
+                >
+                  Join
                 </Link>
               </div>
             )}
