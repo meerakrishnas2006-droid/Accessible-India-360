@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "xgjYOOr6JqszPrftf4Ept"
+uri = "file://exports/accessible-india-360-feature-capacity-infographic.jpg"
+type = "image"
+title = "Accessible India 360 — Features and National Potential"
+description = "A feature infographic of the current MVP, its five accessibility dimensions, its barrier-to-action workflow, and the conditions needed to scale responsibly across India."
+logical_id = "99f79eb9-9f79-4a69-8101-f8187df27bf2"
+content_hash = "sha256:be769eb8966f7944cab6ebcd4e2fbe45abc245ba75eb342ef5f0e5336c723273"
+size = 221328
+mtime_ms = 1795698391400
+storage_uri = "gcs://replit-rams-assets-sisko/rams/assets/repl:92be2bb7-aa9c-47d7-906a-4d17da027a46/99f79eb9-9f79-4a69-8101-f8187df27bf2/c844f309-a075-47cd-aa30-5d12523fbef8"
+storage_version_token = "1795698416812614"
+content_type = "image/jpeg"
