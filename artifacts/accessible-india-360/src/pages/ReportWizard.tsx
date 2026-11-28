@@ -1,14 +1,21 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
   getListPlacesQueryKey,
+  getReverseGeocodeQueryKey,
+  getSearchGeocodingQueryKey,
+  useCreatePlace,
   useCreateReport,
   useListPlaces,
+  useReverseGeocode,
   useRequestUploadUrl,
+  useSearchGeocoding,
+  type GeocodingResult,
 } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,8 +24,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Camera, Search, Loader2, MapPin } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Camera, Search, Loader2, MapPin, LocateFixed } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useDebounce } from "@/hooks/use-debounce";
+import {
+  PinpointLocationDialog,
+  type Coordinates,
+} from "@/components/map/PinpointLocationDialog";
 
 const formSchema = z.object({
   placeId: z.string().min(1, "Please select a location"),
@@ -41,21 +53,80 @@ export default function ReportWizard() {
   const initialPlaceName = searchParams.get("placeName") || "";
   
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const createPlace = useCreatePlace();
   const createReport = useCreateReport();
   const requestUploadUrl = useRequestUploadUrl();
 
   const [step, setStep] = useState(initialPlaceId ? 2 : 1);
   const [searchTerm, setSearchTerm] = useState(initialPlaceName);
-  
+  const debouncedSearch = useDebounce(searchTerm, 500);
+  const [externalSearchTerm, setExternalSearchTerm] = useState("");
+  const [newLocation, setNewLocation] = useState<GeocodingResult | null>(null);
+  const [pinpointOpen, setPinpointOpen] = useState(false);
+  const [reverseCoords, setReverseCoords] = useState<Coordinates | null>(null);
+
   const { data: searchResults, isLoading: searching } = useListPlaces(
-    { q: searchTerm },
+    { q: debouncedSearch },
     {
       query: {
-        enabled: step === 1 && searchTerm.length > 2,
-        queryKey: getListPlacesQueryKey({ q: searchTerm }),
+        enabled: step === 1 && debouncedSearch.trim().length > 2,
+        queryKey: getListPlacesQueryKey({ q: debouncedSearch }),
       },
     }
   );
+  const {
+    data: geocodingResults,
+    isLoading: geocoding,
+    isError: geocodingError,
+  } = useSearchGeocoding(
+    { q: externalSearchTerm.trim() || "India" },
+    {
+      query: {
+        enabled: step === 1 && externalSearchTerm.trim().length > 3,
+        staleTime: 5 * 60 * 1000,
+        queryKey: getSearchGeocodingQueryKey({
+          q: externalSearchTerm.trim() || "India",
+        }),
+      },
+    },
+  );
+  const { data: reverseResult, isLoading: reverseLoading } = useReverseGeocode(
+    {
+      latitude: reverseCoords?.latitude ?? 22.9734,
+      longitude: reverseCoords?.longitude ?? 78.6569,
+    },
+    {
+      query: {
+        enabled: reverseCoords !== null,
+        staleTime: 5 * 60 * 1000,
+        queryKey: getReverseGeocodeQueryKey({
+          latitude: reverseCoords?.latitude ?? 22.9734,
+          longitude: reverseCoords?.longitude ?? 78.6569,
+        }),
+      },
+    },
+  );
+
+  useEffect(() => {
+    if (!reverseCoords || !reverseResult) return;
+    setNewLocation((current) => {
+      if (
+        !current ||
+        current.latitude !== reverseCoords.latitude ||
+        current.longitude !== reverseCoords.longitude
+      ) {
+        return current;
+      }
+      return {
+        ...current,
+        address: reverseResult.address || current.address,
+        locality: reverseResult.locality || current.locality,
+        city: reverseResult.city || current.city,
+        state: reverseResult.state || current.state,
+      };
+    });
+  }, [reverseCoords, reverseResult]);
 
   const {
     control,
@@ -84,6 +155,91 @@ export default function ReportWizard() {
 
   const [uploading, setUploading] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+
+  const selectCustomLocation = (
+    coordinates: Coordinates,
+    name: string,
+    details?: Partial<GeocodingResult>,
+  ) => {
+    const location: GeocodingResult = {
+      id: details?.id ?? `pin-${coordinates.latitude}-${coordinates.longitude}`,
+      name: details?.name ?? name,
+      address:
+        details?.address ??
+        `Near ${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)}`,
+      locality: details?.locality ?? "",
+      city: details?.city ?? "",
+      state: details?.state ?? "",
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
+    };
+    setNewLocation(location);
+    setReverseCoords(null);
+    setValue("placeId", `new-location:${location.id}`, { shouldValidate: true });
+    setValue("placeName", location.name, { shouldValidate: true });
+  };
+
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: "destructive",
+        title: "Location unavailable",
+        description: "This browser does not support GPS location.",
+      });
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const point = {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        };
+        if (
+          point.latitude < 6.4 ||
+          point.latitude > 35.7 ||
+          point.longitude < 68.1 ||
+          point.longitude > 97.4
+        ) {
+          toast({
+            variant: "destructive",
+            title: "Outside the supported area",
+            description: "Accessible India 360 currently accepts locations in India.",
+          });
+          return;
+        }
+        selectCustomLocation(point, "My current location");
+        setReverseCoords(point);
+      },
+      (error) =>
+        toast({
+          variant: "destructive",
+          title: "Could not get your location",
+          description:
+            error.code === error.PERMISSION_DENIED
+              ? "Allow location access in your browser, or use the map pin instead."
+              : "Try again or use the map pin instead.",
+        }),
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 30_000 },
+    );
+  };
+
+  const selectMapPin = (point: Coordinates) => {
+    if (
+      point.latitude < 6.4 ||
+      point.latitude > 35.7 ||
+      point.longitude < 68.1 ||
+      point.longitude > 97.4
+    ) {
+      toast({
+        variant: "destructive",
+        title: "Choose a location in India",
+        description: "This reporting map is currently limited to India.",
+      });
+      return;
+    }
+    selectCustomLocation(point, "Pinned location");
+    setReverseCoords(point);
+  };
 
   const handleNext = () => setStep(s => Math.min(s + 1, 4));
   const handleBack = () => setStep(s => Math.max(s - 1, 1));
@@ -117,10 +273,30 @@ export default function ReportWizard() {
         photoUrls = [`/api/storage${objectPath}`]; // Usually backend constructs this, but passing what backend expects.
       }
 
+      let placeId = data.placeId;
+      if (newLocation) {
+        const createdPlace = await createPlace.mutateAsync({
+          data: {
+            name: data.placeName.trim() || newLocation.name,
+            category: data.category,
+            address: newLocation.address || "Address not yet verified",
+            locality: newLocation.locality,
+            city: newLocation.city,
+            state: newLocation.state,
+            latitude: newLocation.latitude,
+            longitude: newLocation.longitude,
+          },
+        });
+        placeId = createdPlace.id;
+        await queryClient.invalidateQueries({
+          queryKey: getListPlacesQueryKey(),
+        });
+      }
+
       // 3. Submit report
       const result = await createReport.mutateAsync({
         data: {
-          placeId: data.placeId,
+          placeId,
           placeName: data.placeName,
           category: data.category,
           barrier: data.barrier,
@@ -143,6 +319,16 @@ export default function ReportWizard() {
       setUploading(false);
     }
   };
+
+  const externalResults = (geocodingResults ?? []).filter(
+    (result) =>
+      !searchResults?.some(
+        (place) =>
+          place.name.trim().toLowerCase() === result.name.trim().toLowerCase() &&
+          Math.abs((place.latitude ?? 0) - result.latitude) < 0.002 &&
+          Math.abs((place.longitude ?? 0) - result.longitude) < 0.002,
+      ),
+  );
 
   const disabilityGroups = [
     "Wheelchair Users", 
@@ -187,6 +373,12 @@ export default function ReportWizard() {
 
   return (
     <div className="max-w-3xl mx-auto w-full pb-20 animate-in fade-in duration-300">
+      <PinpointLocationDialog
+        open={pinpointOpen}
+        onOpenChange={setPinpointOpen}
+        initialCoordinates={newLocation ?? undefined}
+        onConfirm={selectMapPin}
+      />
       <div className="mb-8">
         <h1 className="text-3xl font-display font-bold text-foreground">Report an Accessibility Barrier</h1>
         <p className="text-muted-foreground mt-2">Help document infrastructure issues so they can be addressed.</p>
@@ -242,45 +434,162 @@ export default function ReportWizard() {
                       placeholder="e.g. Central Station, Metro Mall..." 
                       className="pl-10 h-14 rounded-xl text-base shadow-xs"
                       value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
+                       onChange={(e) => {
+                         setSearchTerm(e.target.value);
+                         setExternalSearchTerm("");
+                         setNewLocation(null);
+                         setReverseCoords(null);
+                         setValue("placeId", "", { shouldValidate: true });
+                         setValue("placeName", "", { shouldValidate: true });
+                       }}
                       autoComplete="off"
                     />
+                  </div>
+                  {searchTerm.trim().length > 3 && (
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={geocoding}
+                        onClick={() => setExternalSearchTerm(searchTerm.trim())}
+                      >
+                        {geocoding ? (
+                          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Searching OpenStreetMap</>
+                        ) : (
+                          <><Search className="mr-2 h-4 w-4" /> Search OpenStreetMap</>
+                        )}
+                      </Button>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 rounded-xl border-primary/30 bg-primary/5 font-semibold"
+                      onClick={useCurrentLocation}
+                    >
+                      <LocateFixed className="mr-2 h-4 w-4" />
+                      Use My Current Location
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 rounded-xl border-primary/30 bg-primary/5 font-semibold"
+                      onClick={() => setPinpointOpen(true)}
+                    >
+                      <MapPin className="mr-2 h-4 w-4" />
+                      Pinpoint on Map
+                    </Button>
                   </div>
                 </div>
 
                 <div className="space-y-3 mt-6">
-                  {searching ? (
+                  {(searching || geocoding) ? (
                     <div className="flex justify-center p-8 text-muted-foreground">
                       <Loader2 className="h-6 w-6 animate-spin" />
                     </div>
-                  ) : searchResults && searchResults.length > 0 ? (
+                  ) : searchTerm.trim().length > 3 &&
+                    (searchResults?.length ?? 0) === 0 &&
+                    externalResults.length === 0 &&
+                    externalSearchTerm === searchTerm.trim() ? (
+                    <div className="text-center p-6 bg-muted/30 rounded-xl border border-dashed">
+                      <p className="font-medium text-foreground">No matching places found</p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Use GPS or place a pin to report an unmarked location.
+                      </p>
+                      {geocodingError && (
+                        <p className="mt-2 text-xs text-destructive">
+                          OpenStreetMap search is unavailable right now.
+                        </p>
+                      )}
+                    </div>
+                  ) : searchTerm.trim().length <= 2 ? (
+                    <div className="text-center p-8 text-muted-foreground border border-transparent">
+                      Search known places or type 4 characters to search OpenStreetMap.
+                    </div>
+                  ) : searchTerm.trim().length > 3 &&
+                    (searchResults?.length ?? 0) === 0 &&
+                    externalSearchTerm !== searchTerm.trim() ? (
+                    <div className="text-center p-6 text-muted-foreground">
+                      No known places match yet. Search OpenStreetMap or use GPS or a map pin.
+                    </div>
+                  ) : null}
+
+                  {(searchResults?.length ?? 0) > 0 && (
                     <div className="grid gap-3">
-                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Select a location:</Label>
-                      {searchResults.map(place => (
-                        <div 
+                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Known places</Label>
+                      {searchResults?.map((place) => (
+                        <button
+                          type="button"
                           key={place.id}
-                          className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                            watch("placeId") === place.id 
-                              ? "bg-primary/5 border-primary shadow-sm" 
+                          className={`w-full p-4 rounded-xl border text-left cursor-pointer transition-all ${
+                            watch("placeId") === place.id
+                              ? "bg-primary/5 border-primary shadow-sm"
                               : "bg-white hover:border-primary/40 hover:bg-muted/50"
                           }`}
                           onClick={() => {
+                            setNewLocation(null);
+                            setReverseCoords(null);
                             setValue("placeId", place.id, { shouldValidate: true });
-                            setValue("placeName", place.name);
+                            setValue("placeName", place.name, { shouldValidate: true });
                           }}
                         >
-                          <h4 className="font-bold text-foreground">{place.name}</h4>
-                          <p className="text-sm text-muted-foreground truncate">{place.address}, {place.locality}</p>
-                        </div>
+                          <span className="block font-bold text-foreground">{place.name}</span>
+                          <span className="block text-sm text-muted-foreground truncate">{place.address}, {place.locality}</span>
+                        </button>
                       ))}
                     </div>
-                  ) : searchTerm.length > 2 ? (
-                    <div className="text-center p-8 bg-muted/30 rounded-xl border border-dashed">
-                      <p className="text-muted-foreground">No places found matching "{searchTerm}"</p>
+                  )}
+
+                  {externalResults.length > 0 && (
+                    <div className="grid gap-3">
+                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">OpenStreetMap results</Label>
+                      {externalResults.map((result) => (
+                        <button
+                          type="button"
+                          key={result.id}
+                          className={`w-full p-4 rounded-xl border text-left cursor-pointer transition-all ${
+                            newLocation?.id === result.id
+                              ? "bg-primary/5 border-primary shadow-sm"
+                              : "bg-white hover:border-primary/40 hover:bg-muted/50"
+                          }`}
+                          onClick={() => {
+                            setNewLocation(result);
+                            setReverseCoords(null);
+                            setValue("placeId", `new-location:${result.id}`, { shouldValidate: true });
+                            setValue("placeName", result.name, { shouldValidate: true });
+                          }}
+                        >
+                          <span className="block font-bold text-foreground">{result.name}</span>
+                          <span className="block text-sm text-muted-foreground truncate">{result.address}</span>
+                          <span className="mt-1 block text-xs text-muted-foreground">{[result.locality, result.city, result.state].filter(Boolean).join(", ")}</span>
+                        </button>
+                      ))}
                     </div>
-                  ) : (
-                    <div className="text-center p-8 text-muted-foreground border border-transparent">
-                      Type at least 3 characters to search
+                  )}
+
+                  {newLocation && (
+                    <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+                      <Label htmlFor="new-place-name" className="font-semibold">
+                        Name this location
+                      </Label>
+                      <Input
+                        id="new-place-name"
+                        value={placeName}
+                        onChange={(event) => {
+                          setValue("placeName", event.target.value, { shouldValidate: true });
+                          setNewLocation((current) =>
+                            current ? { ...current, name: event.target.value } : current,
+                          );
+                        }}
+                        placeholder='e.g. "Ramp near Platform 2"'
+                        maxLength={160}
+                        className="h-12 rounded-xl bg-white"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        {reverseLoading ? "Looking up the nearby address…" : newLocation.address}
+                      </p>
                     </div>
                   )}
                 </div>

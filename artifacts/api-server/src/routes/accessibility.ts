@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { GoogleGenAI } from "@google/genai";
 import { Router, type IRouter } from "express";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
@@ -8,6 +9,8 @@ import {
   reportsTable,
 } from "@workspace/db";
 import {
+  CreatePlaceBody,
+  CreatePlaceResponse,
   CreateReportBody,
   CreateReportResponse,
   GetDashboardSummaryResponse,
@@ -20,12 +23,237 @@ import {
   ListPlacesResponse,
   ListReportsQueryParams,
   ListReportsResponse,
+  ReverseGeocodeQueryParams,
+  ReverseGeocodeResponse,
+  SearchGeocodingQueryParams,
+  SearchGeocodingResponse,
   VerifyReportBody,
   VerifyReportParams,
   VerifyReportResponse,
 } from "@workspace/api-zod";
+import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
+const objectStorageService = new ObjectStorageService();
+
+const geminiApiKey =
+  process.env.GEMINI_API_KEY ??
+  process.env.AI_INTEGRATIONS_GEMINI_API_KEY;
+const geminiBaseUrl = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL;
+const gemini = geminiApiKey
+  ? new GoogleGenAI({
+      apiKey: geminiApiKey,
+      httpOptions: geminiBaseUrl
+        ? { apiVersion: "", baseUrl: geminiBaseUrl }
+        : undefined,
+    })
+  : null;
+
+type NominatimAddress = {
+  house_number?: string;
+  road?: string;
+  pedestrian?: string;
+  neighbourhood?: string;
+  suburb?: string;
+  village?: string;
+  town?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+};
+
+type NominatimItem = {
+  place_id: number;
+  name?: string;
+  display_name: string;
+  lat: string;
+  lon: string;
+  address?: NominatimAddress;
+};
+
+const nominatimCache = new Map<string, { expiresAt: number; value: unknown }>();
+let nominatimQueue: Promise<unknown> = Promise.resolve();
+let lastNominatimRequestAt = 0;
+
+function toGeocodingResult(item: NominatimItem) {
+  const addressParts = [
+    item.address?.house_number,
+    item.address?.road ?? item.address?.pedestrian,
+    item.address?.neighbourhood,
+    item.address?.suburb,
+  ].filter(Boolean);
+  const locality =
+    item.address?.neighbourhood ??
+    item.address?.suburb ??
+    item.address?.village ??
+    item.address?.town ??
+    item.address?.city ??
+    item.address?.county ??
+    "";
+  const city =
+    item.address?.city ??
+    item.address?.town ??
+    item.address?.village ??
+    item.address?.county ??
+    locality;
+
+  return {
+    id: String(item.place_id),
+    name: item.name?.trim() || item.display_name.split(",")[0] || "Unnamed place",
+    address: addressParts.join(", ") || item.display_name,
+    locality,
+    city,
+    state: item.address?.state ?? "",
+    latitude: Number(item.lat),
+    longitude: Number(item.lon),
+  };
+}
+
+async function fetchNominatim(url: string): Promise<unknown> {
+  const cached = nominatimCache.get(url);
+  if (cached && cached.expiresAt > Date.now()) return cached.value;
+
+  const request = nominatimQueue.then(async () => {
+    const waitMs = Math.max(0, 1_050 - (Date.now() - lastNominatimRequestAt));
+    if (waitMs) {
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+    lastNominatimRequestAt = Date.now();
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "AccessibleIndia360/1.0 (India accessibility reporting application)",
+        "Accept-Language": "en",
+      },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      throw new Error(`OpenStreetMap geocoding returned ${response.status}`);
+    }
+    const value: unknown = await response.json();
+    nominatimCache.set(url, { expiresAt: Date.now() + 5 * 60_000, value });
+    if (nominatimCache.size > 500) {
+      const oldestKey = nominatimCache.keys().next().value;
+      if (oldestKey) nominatimCache.delete(oldestKey);
+    }
+    return value;
+  });
+  nominatimQueue = request.then(
+    () => undefined,
+    () => undefined,
+  );
+  return request;
+}
+
+async function imagePartFromObjectPath(photoUrl?: string) {
+  if (!photoUrl?.startsWith("/api/storage/objects/")) return undefined;
+  try {
+    const objectPath = photoUrl.slice("/api/storage".length);
+    const file = await objectStorageService.getObjectEntityFile(objectPath);
+    const [metadata] = await file.getMetadata();
+    const contentType = String(metadata.contentType ?? "");
+    const size = Number(metadata.size ?? 0);
+    if (
+      !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(contentType) ||
+      size > 10 * 1024 * 1024
+    ) {
+      return undefined;
+    }
+    const [bytes] = await file.download();
+    return {
+      inlineData: {
+        data: bytes.toString("base64"),
+        mimeType: contentType,
+      },
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+async function assessReport(
+  report: {
+    barrier: string;
+    description: string;
+    category: string;
+    affectedGroups: string[];
+    photoUrls?: string[];
+  },
+  logFallback: (error?: unknown) => void,
+): Promise<{
+  severity: "Critical" | "High" | "Medium" | "Low";
+  confidence: number;
+  aiAssessment: string;
+  recommendation: string;
+}> {
+  const fallback = {
+    severity: "Medium" as const,
+    confidence: 65,
+    aiAssessment:
+      "Review the reported barrier against the Rights of Persons with Disabilities Act, 2016 and applicable accessibility standards. This automated note is not a legal determination; professional verification is recommended.",
+    recommendation:
+      "Have a qualified accessibility professional inspect the site, document measurements, and specify a compliant, continuous accessible route.",
+  };
+  if (!gemini) {
+    logFallback();
+    return fallback;
+  }
+
+  try {
+    const photoPart = await imagePartFromObjectPath(report.photoUrls?.[0]);
+    const prompt = [
+      "Assess this user-submitted accessibility barrier report for triage.",
+      "Return only JSON with severity (Critical, High, Medium, or Low), confidence (integer 65-95), aiAssessment (exactly two sentences mentioning RPwD Act 2016 standards without claiming legal certification), and recommendation (one actionable engineering or architectural fix).",
+      "Do not infer details that are not in the report or image. If evidence is unclear, use lower confidence and say professional verification is needed.",
+      `Barrier title: ${report.barrier}`,
+      `Category: ${report.category}`,
+      `Affected groups: ${report.affectedGroups.join(", ")}`,
+      `Description: ${report.description}`,
+      photoPart
+        ? "An uploaded image is attached; assess only visible evidence."
+        : report.photoUrls?.[0]
+          ? `Photo reference URL: ${report.photoUrls[0]} (the image itself was not available for direct inspection).`
+          : "No photo was supplied.",
+    ].join("\n");
+    const response = await gemini.models.generateContent({
+      model: "gemini-3.8-flash",
+      contents: [
+        {
+          role: "user",
+          parts: [
+            { text: prompt },
+            ...(photoPart ? [photoPart] : []),
+          ],
+        },
+      ],
+      config: { responseMimeType: "application/json" },
+    });
+    const parsed = JSON.parse(response.text ?? "") as Record<string, unknown>;
+    const validSeverity = ["Critical", "High", "Medium", "Low"].includes(
+      String(parsed.severity),
+    );
+    const confidence = Number(parsed.confidence);
+    if (
+      !validSeverity ||
+      !Number.isInteger(confidence) ||
+      confidence < 65 ||
+      confidence > 95 ||
+      typeof parsed.aiAssessment !== "string" ||
+      typeof parsed.recommendation !== "string"
+    ) {
+      logFallback(new Error("Gemini returned an invalid assessment payload"));
+      return fallback;
+    }
+    return {
+      severity: parsed.severity as typeof fallback.severity,
+      confidence,
+      aiAssessment: parsed.aiAssessment.slice(0, 1_000),
+      recommendation: parsed.recommendation.slice(0, 1_000),
+    };
+  } catch (error) {
+    logFallback(error);
+    return fallback;
+  }
+}
 
 const scores = (value: unknown) =>
   value as {
@@ -93,6 +321,97 @@ router.get("/places", async (req, res): Promise<void> => {
   res.json(ListPlacesResponse.parse(rows.map(placeResponse)));
 });
 
+router.post("/places", async (req, res): Promise<void> => {
+  const parsed = CreatePlaceBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const [place] = await db
+    .insert(placesTable)
+    .values({
+      id: `place-${randomUUID()}`,
+      ...parsed.data,
+      latitude: String(parsed.data.latitude),
+      longitude: String(parsed.data.longitude),
+      status: "Unverified",
+      scores: {
+        mobility: 0,
+        visual: 0,
+        hearing: 0,
+        cognitive: 0,
+        communication: 0,
+      },
+      features: [],
+      observations: [],
+      recommendation: null,
+      verificationLabel: "Awaiting community verification",
+      lastVerified: new Date(),
+      demo: false,
+    })
+    .returning();
+  res.status(201).json(CreatePlaceResponse.parse(placeResponse(place)));
+});
+
+router.get("/geocoding/search", async (req, res): Promise<void> => {
+  const parsed = SearchGeocodingQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/search");
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("q", parsed.data.q);
+    url.searchParams.set("countrycodes", "in");
+    url.searchParams.set("addressdetails", "1");
+    url.searchParams.set("limit", "5");
+    const results = await fetchNominatim(url.toString());
+    const mapped = Array.isArray(results)
+      ? results
+          .map((item) => toGeocodingResult(item as NominatimItem))
+          .filter(
+            (item) =>
+              Number.isFinite(item.latitude) &&
+              Number.isFinite(item.longitude),
+          )
+      : [];
+    res.json(SearchGeocodingResponse.parse(mapped));
+  } catch (error) {
+    req.log.warn({ err: error }, "OpenStreetMap place search failed");
+    res.status(502).json({ error: "Location search is temporarily unavailable" });
+  }
+});
+
+router.get("/geocoding/reverse", async (req, res): Promise<void> => {
+  const parsed = ReverseGeocodeQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  try {
+    const url = new URL("https://nominatim.openstreetmap.org/reverse");
+    url.searchParams.set("format", "jsonv2");
+    url.searchParams.set("addressdetails", "1");
+    url.searchParams.set("lat", String(parsed.data.latitude));
+    url.searchParams.set("lon", String(parsed.data.longitude));
+    const result = await fetchNominatim(url.toString());
+    if (!result || typeof result !== "object" || !("place_id" in result)) {
+      res.status(404).json({ error: "No address found for these coordinates" });
+      return;
+    }
+    res.json(
+      ReverseGeocodeResponse.parse(
+        toGeocodingResult(result as NominatimItem),
+      ),
+    );
+  } catch (error) {
+    req.log.warn({ err: error }, "OpenStreetMap reverse geocoding failed");
+    res.status(502).json({ error: "Address lookup is temporarily unavailable" });
+  }
+});
+
 router.get("/places/:placeId", async (req, res): Promise<void> => {
   const parsed = GetPlaceParams.safeParse(req.params);
   if (!parsed.success) {
@@ -154,11 +473,12 @@ router.post("/reports", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Choose a mapped place" });
     return;
   }
-  const severity =
-    parsed.data.barrier.toLowerCase().includes("emergency") ||
-    parsed.data.barrier.toLowerCase().includes("no ramp")
-      ? "Critical"
-      : "High";
+  const assessment = await assessReport(parsed.data, (error) =>
+    req.log.warn(
+      error ? { err: error } : {},
+      "Gemini unavailable; using safe report assessment defaults",
+    ),
+  );
   const [created] = await db
     .insert(reportsTable)
     .values({
@@ -166,13 +486,11 @@ router.post("/reports", async (req, res): Promise<void> => {
       ...parsed.data,
       photoUrls: parsed.data.photoUrls ?? [],
       status: "Submitted",
-      severity,
-      confidence: 74,
+      severity: assessment.severity,
+      confidence: assessment.confidence,
       verificationCount: 0,
-      aiAssessment:
-        "AI-assisted assessment suggests a potential accessibility barrier. Professional verification recommended.",
-      recommendation:
-        "Review this barrier against the applicable accessibility guidance and provide a safe, continuous accessible route.",
+      aiAssessment: assessment.aiAssessment,
+      recommendation: assessment.recommendation,
       demo: false,
     })
     .returning();

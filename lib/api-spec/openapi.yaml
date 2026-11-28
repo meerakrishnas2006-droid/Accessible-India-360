@@ -47,6 +47,25 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Place"
+    post:
+      operationId: createPlace
+      tags: [places]
+      summary: Register a newly reported location
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceInput"
+      responses:
+        "201":
+          description: Place created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Place"
+        "400":
+          $ref: "#/components/responses/BadRequest"
   /places/{placeId}:
     get:
       operationId: getPlace
@@ -165,6 +184,61 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/KnowledgeArticle"
+  /geocoding/search:
+    get:
+      operationId: searchGeocoding
+      tags: [places]
+      summary: Search OpenStreetMap locations in India
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 4
+            maxLength: 200
+      responses:
+        "200":
+          description: Matching locations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GeocodingResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /geocoding/reverse:
+    get:
+      operationId: reverseGeocode
+      tags: [places]
+      summary: Find the address at map coordinates
+      parameters:
+        - name: latitude
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: 6.4
+            maximum: 35.7
+        - name: longitude
+          in: query
+          required: true
+          schema:
+            type: number
+            minimum: 68.1
+            maximum: 97.4
+      responses:
+        "200":
+          description: Address at the selected point
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeocodingResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /storage/uploads/request-url:
     post:
       operationId: requestUploadUrl
@@ -223,6 +297,12 @@ components:
       schema:
         type: string
   responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
     NotFound:
       description: Resource not found
       content:
@@ -285,6 +365,30 @@ components:
         features:
           type: array
           items: { type: string }
+    PlaceInput:
+      type: object
+      required: [name, category, address, locality, city, state, latitude, longitude]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 160 }
+        category: { type: string, minLength: 1, maxLength: 80 }
+        address: { type: string, maxLength: 500 }
+        locality: { type: string, maxLength: 160 }
+        city: { type: string, maxLength: 160 }
+        state: { type: string, maxLength: 160 }
+        latitude: { type: number, minimum: 6.4, maximum: 35.7 }
+        longitude: { type: number, minimum: 68.1, maximum: 97.4 }
+    GeocodingResult:
+      type: object
+      required: [id, name, address, locality, city, state, latitude, longitude]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        address: { type: string }
+        locality: { type: string }
+        city: { type: string }
+        state: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
     PlaceDetail:
       allOf:
         - $ref: "#/components/schemas/Place"

@@ -59,6 +59,48 @@ export interface Place {
   features?: string[];
 }
 
+export interface PlaceInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  category: string;
+  /** @maxLength 500 */
+  address: string;
+  /** @maxLength 160 */
+  locality: string;
+  /** @maxLength 160 */
+  city: string;
+  /** @maxLength 160 */
+  state: string;
+  /**
+     * @minimum 6.4
+     * @maximum 35.7
+     */
+  latitude: number;
+  /**
+     * @minimum 68.1
+     * @maximum 97.4
+     */
+  longitude: number;
+}
+
+export interface GeocodingResult {
+  id: string;
+  name: string;
+  address: string;
+  locality: string;
+  city: string;
+  state: string;
+  latitude: number;
+  longitude: number;
+}
+
 export interface Observation {
   category: string;
   label: string;
@@ -176,6 +218,11 @@ export interface UploadResponse {
 }
 
 /**
+ * Invalid request
+ */
+export type BadRequestResponse = Error;
+
+/**
  * Resource not found
  */
 export type NotFoundResponse = Error;
@@ -205,5 +252,26 @@ status?: string;
 
 export type ListKnowledgeBaseParams = {
 q?: SearchParameter;
+};
+
+export type SearchGeocodingParams = {
+/**
+ * @minLength 4
+ * @maxLength 200
+ */
+q: string;
+};
+
+export type ReverseGeocodeParams = {
+/**
+ * @minimum 6.4
+ * @maximum 35.7
+ */
+latitude: number;
+/**
+ * @minimum 68.1
+ * @maximum 97.4
+ */
+longitude: number;
 };
 

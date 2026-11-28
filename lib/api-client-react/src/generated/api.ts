@@ -21,7 +21,9 @@ import type {
 
 import type {
   Activity,
+  BadRequestResponse,
   DashboardSummary,
+  GeocodingResult,
   HealthStatus,
   KnowledgeArticle,
   ListKnowledgeBaseParams,
@@ -30,8 +32,11 @@ import type {
   NotFoundResponse,
   Place,
   PlaceDetail,
+  PlaceInput,
   Report,
   ReportInput,
+  ReverseGeocodeParams,
+  SearchGeocodingParams,
   UploadInput,
   UploadResponse,
   VerificationInput
@@ -224,6 +229,77 @@ export function useListPlaces<TData = Awaited<ReturnType<typeof listPlaces>>, TE
 
 
 
+
+export const getCreatePlaceUrl = () => {
+
+
+
+
+  return `/api/places`
+}
+
+/**
+ * @summary Register a newly reported location
+ */
+export const createPlace = async (placeInput: PlaceInput, options?: Parameters<typeof customFetch>[1]): Promise<Place> => {
+
+  return customFetch<Place>(getCreatePlaceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(placeInput)
+  }
+);}
+
+
+
+
+
+export const getCreatePlaceMutationOptions = <TError = ErrorType<BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,{data: BodyType<PlaceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,{data: BodyType<PlaceInput>}, TContext> => {
+
+const mutationKey = ['createPlace'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlace>>, {data: BodyType<PlaceInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlace(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof createPlace>>>
+    export type CreatePlaceMutationBody = BodyType<PlaceInput>
+    export type CreatePlaceMutationError = ErrorType<BadRequestResponse>
+
+    /**
+ * @summary Register a newly reported location
+ */
+export const useCreatePlace = <TError = ErrorType<BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,{data: BodyType<PlaceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPlace>>,
+        TError,
+        {data: BodyType<PlaceInput>},
+        TContext
+      > => {
+      return useMutation(getCreatePlaceMutationOptions(options));
+    }
 
 export const getGetPlaceUrl = (placeId: string,) => {
 
@@ -755,6 +831,174 @@ export function useListKnowledgeBase<TData = Awaited<ReturnType<typeof listKnowl
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListKnowledgeBaseQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSearchGeocodingUrl = (params: SearchGeocodingParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/geocoding/search?${stringifiedParams}` : `/api/geocoding/search`
+}
+
+/**
+ * @summary Search OpenStreetMap locations in India
+ */
+export const searchGeocoding = async (params: SearchGeocodingParams, options?: Parameters<typeof customFetch>[1]): Promise<GeocodingResult[]> => {
+
+  return customFetch<GeocodingResult[]>(getSearchGeocodingUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getSearchGeocodingQueryKey = (params?: SearchGeocodingParams,) => {
+    return [
+    `/api/geocoding/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchGeocodingQueryOptions = <TData = Awaited<ReturnType<typeof searchGeocoding>>, TError = ErrorType<BadRequestResponse>>(params: SearchGeocodingParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchGeocoding>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSearchGeocodingQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchGeocoding>>> = ({ signal }) => searchGeocoding(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchGeocoding>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type SearchGeocodingQueryResult = NonNullable<Awaited<ReturnType<typeof searchGeocoding>>>
+export type SearchGeocodingQueryError = ErrorType<BadRequestResponse>
+
+
+/**
+ * @summary Search OpenStreetMap locations in India
+ */
+
+export function useSearchGeocoding<TData = Awaited<ReturnType<typeof searchGeocoding>>, TError = ErrorType<BadRequestResponse>>(
+ params: SearchGeocodingParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof searchGeocoding>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getSearchGeocodingQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReverseGeocodeUrl = (params: ReverseGeocodeParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/geocoding/reverse?${stringifiedParams}` : `/api/geocoding/reverse`
+}
+
+/**
+ * @summary Find the address at map coordinates
+ */
+export const reverseGeocode = async (params: ReverseGeocodeParams, options?: Parameters<typeof customFetch>[1]): Promise<GeocodingResult> => {
+
+  return customFetch<GeocodingResult>(getReverseGeocodeUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReverseGeocodeQueryKey = (params?: ReverseGeocodeParams,) => {
+    return [
+    `/api/geocoding/reverse`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReverseGeocodeQueryOptions = <TData = Awaited<ReturnType<typeof reverseGeocode>>, TError = ErrorType<BadRequestResponse | NotFoundResponse>>(params: ReverseGeocodeParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReverseGeocodeQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reverseGeocode>>> = ({ signal }) => reverseGeocode(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ReverseGeocodeQueryResult = NonNullable<Awaited<ReturnType<typeof reverseGeocode>>>
+export type ReverseGeocodeQueryError = ErrorType<BadRequestResponse | NotFoundResponse>
+
+
+/**
+ * @summary Find the address at map coordinates
+ */
+
+export function useReverseGeocode<TData = Awaited<ReturnType<typeof reverseGeocode>>, TError = ErrorType<BadRequestResponse | NotFoundResponse>>(
+ params: ReverseGeocodeParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof reverseGeocode>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getReverseGeocodeQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

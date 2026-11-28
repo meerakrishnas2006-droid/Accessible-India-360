@@ -1,0 +1,1 @@
+- [OpenStreetMap geocoding](openstreetmap-geocoding.md) — Keep public Nominatim requests user-initiated and rate-limited; avoid autocomplete.

@@ -71,6 +71,82 @@ export const ListPlacesResponse = zod.array(ListPlacesResponseItem)
 
 
 /**
+ * @summary Register a newly reported location
+ */
+export const createPlaceBodyNameMax = 160;
+
+export const createPlaceBodyCategoryMax = 80;
+
+export const createPlaceBodyAddressMax = 500;
+
+export const createPlaceBodyLocalityMax = 160;
+
+export const createPlaceBodyCityMax = 160;
+
+export const createPlaceBodyStateMax = 160;
+
+export const createPlaceBodyLatitudeMin = 6.4;
+export const createPlaceBodyLatitudeMax = 35.7;
+
+export const createPlaceBodyLongitudeMin = 68.1;
+export const createPlaceBodyLongitudeMax = 97.4;
+
+
+
+export const CreatePlaceBody = zod.object({
+  "name": zod.string().min(1).max(createPlaceBodyNameMax),
+  "category": zod.string().min(1).max(createPlaceBodyCategoryMax),
+  "address": zod.string().max(createPlaceBodyAddressMax),
+  "locality": zod.string().max(createPlaceBodyLocalityMax),
+  "city": zod.string().max(createPlaceBodyCityMax),
+  "state": zod.string().max(createPlaceBodyStateMax),
+  "latitude": zod.number().min(createPlaceBodyLatitudeMin).max(createPlaceBodyLatitudeMax),
+  "longitude": zod.number().min(createPlaceBodyLongitudeMin).max(createPlaceBodyLongitudeMax)
+})
+
+export const createPlaceResponseScoresMobilityMin = 0;
+export const createPlaceResponseScoresMobilityMax = 100;
+
+export const createPlaceResponseScoresVisualMin = 0;
+export const createPlaceResponseScoresVisualMax = 100;
+
+export const createPlaceResponseScoresHearingMin = 0;
+export const createPlaceResponseScoresHearingMax = 100;
+
+export const createPlaceResponseScoresCognitiveMin = 0;
+export const createPlaceResponseScoresCognitiveMax = 100;
+
+export const createPlaceResponseScoresCommunicationMin = 0;
+export const createPlaceResponseScoresCommunicationMax = 100;
+
+
+
+export const CreatePlaceResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "address": zod.string(),
+  "locality": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "status": zod.string(),
+  "latitude": zod.number().optional(),
+  "longitude": zod.number().optional(),
+  "scores": zod.object({
+  "mobility": zod.number().int().min(createPlaceResponseScoresMobilityMin).max(createPlaceResponseScoresMobilityMax),
+  "visual": zod.number().int().min(createPlaceResponseScoresVisualMin).max(createPlaceResponseScoresVisualMax),
+  "hearing": zod.number().int().min(createPlaceResponseScoresHearingMin).max(createPlaceResponseScoresHearingMax),
+  "cognitive": zod.number().int().min(createPlaceResponseScoresCognitiveMin).max(createPlaceResponseScoresCognitiveMax),
+  "communication": zod.number().int().min(createPlaceResponseScoresCommunicationMin).max(createPlaceResponseScoresCommunicationMax)
+}),
+  "lastVerified": zod.string(),
+  "verificationLabel": zod.string(),
+  "demo": zod.boolean(),
+  "features": zod.array(zod.string()).optional()
+})
+
+
+/**
  * @summary Get a place and its accessibility evidence
  */
 export const GetPlaceParams = zod.object({
@@ -317,6 +393,59 @@ export const ListKnowledgeBaseResponseItem = zod.object({
   "source": zod.string()
 })
 export const ListKnowledgeBaseResponse = zod.array(ListKnowledgeBaseResponseItem)
+
+
+/**
+ * @summary Search OpenStreetMap locations in India
+ */
+export const searchGeocodingQueryQMin = 4;
+export const searchGeocodingQueryQMax = 200;
+
+
+
+export const SearchGeocodingQueryParams = zod.object({
+  "q": zod.coerce.string().min(searchGeocodingQueryQMin).max(searchGeocodingQueryQMax)
+})
+
+export const SearchGeocodingResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "locality": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number()
+})
+export const SearchGeocodingResponse = zod.array(SearchGeocodingResponseItem)
+
+
+/**
+ * @summary Find the address at map coordinates
+ */
+export const reverseGeocodeQueryLatitudeMin = 6.4;
+export const reverseGeocodeQueryLatitudeMax = 35.7;
+
+export const reverseGeocodeQueryLongitudeMin = 68.1;
+export const reverseGeocodeQueryLongitudeMax = 97.4;
+
+
+
+export const ReverseGeocodeQueryParams = zod.object({
+  "latitude": zod.coerce.number().min(reverseGeocodeQueryLatitudeMin).max(reverseGeocodeQueryLatitudeMax),
+  "longitude": zod.coerce.number().min(reverseGeocodeQueryLongitudeMin).max(reverseGeocodeQueryLongitudeMax)
+})
+
+export const ReverseGeocodeResponse = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "address": zod.string(),
+  "locality": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "latitude": zod.number(),
+  "longitude": zod.number()
+})
 
 
 /**

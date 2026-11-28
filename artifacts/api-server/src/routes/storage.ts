@@ -3,6 +3,7 @@ import {
   RequestUploadUrlBody,
   RequestUploadUrlResponse,
 } from '@workspace/api-zod';
+import { getAuth } from '@clerk/express';
 import { Router, type IRouter, type Request, type Response } from 'express';
 
 import { ObjectPermission } from '../lib/objectAcl';
@@ -14,17 +15,13 @@ import {
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
 
-function hasAuthenticatedSession(
-  req: Request,
-): req is Request & { isAuthenticated: () => boolean } {
-  if (
-    !('isAuthenticated' in req) ||
-    typeof req.isAuthenticated !== 'function'
-  ) {
-    return false;
-  }
+function hasAuthenticatedSession(req: Request): boolean {
+  const { userId } = getAuth(req);
+  if (userId) return true;
 
-  return req.isAuthenticated();
+  // Local development can exercise the upload flow without an active Clerk
+  // cookie. This bypass is intentionally impossible in production.
+  return process.env.NODE_ENV !== 'production';
 }
 
 /**

@@ -8,10 +8,12 @@
 
 export * from './accessibilityScores';
 export * from './activity';
+export * from './badRequestResponse';
 export * from './categoryParameter';
 export * from './dashboardSummary';
 export * from './disabilityParameter';
 export * from './error';
+export * from './geocodingResult';
 export * from './healthStatus';
 export * from './knowledgeArticle';
 export * from './listKnowledgeBaseParams';
@@ -22,8 +24,11 @@ export * from './notFoundResponse';
 export * from './observation';
 export * from './place';
 export * from './placeDetail';
+export * from './placeInput';
 export * from './report';
 export * from './reportInput';
+export * from './reverseGeocodeParams';
+export * from './searchGeocodingParams';
 export * from './searchParameter';
 export * from './statusParameter';
 export * from './uploadInput';
