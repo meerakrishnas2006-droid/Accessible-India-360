@@ -36,17 +36,9 @@ import { ObjectStorageService } from "../lib/objectStorage";
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
 
-const geminiApiKey =
-  process.env.GEMINI_API_KEY ??
-  process.env.AI_INTEGRATIONS_GEMINI_API_KEY;
-const geminiBaseUrl = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL;
+const geminiApiKey = process.env.GEMINI_API_KEY;
 const gemini = geminiApiKey
-  ? new GoogleGenAI({
-      apiKey: geminiApiKey,
-      httpOptions: geminiBaseUrl
-        ? { apiVersion: "", baseUrl: geminiBaseUrl }
-        : undefined,
-    })
+  ? new GoogleGenAI({ apiKey: geminiApiKey })
   : null;
 
 type NominatimAddress = {
