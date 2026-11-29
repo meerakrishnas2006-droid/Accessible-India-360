@@ -1,6 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
+import {
+  MapContainer,
+  Marker,
+  TileLayer,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,6 +43,20 @@ function MapClickHandler({ onPick }: { onPick: (coords: Coordinates) => void }) 
   return null;
 }
 
+function CenterMapOnLocation({ location }: { location: Coordinates | null }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (location) {
+      map.flyTo([location.latitude, location.longitude], 17, {
+        duration: 0.7,
+      });
+    }
+  }, [location, map]);
+
+  return null;
+}
+
 interface PinpointLocationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -53,10 +73,69 @@ export function PinpointLocationDialog({
   const [coordinates, setCoordinates] = useState(
     initialCoordinates ?? indiaCenter,
   );
+  const [centerOn, setCenterOn] = useState<Coordinates | null>(null);
+  const [locationStatus, setLocationStatus] = useState("");
+  const userMovedPin = useRef(false);
 
   useEffect(() => {
-    if (open && initialCoordinates) setCoordinates(initialCoordinates);
+    if (!open) return;
+
+    userMovedPin.current = false;
+    setCenterOn(null);
+    if (initialCoordinates) setCoordinates(initialCoordinates);
+    setLocationStatus("Requesting your current location…");
+
+    if (!navigator.geolocation) {
+      setLocationStatus(
+        "Location is unavailable in this browser. Tap the map or drag the pin.",
+      );
+      return;
+    }
+
+    let cancelled = false;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (cancelled || userMovedPin.current) return;
+        const location = {
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+        };
+        if (
+          location.latitude < 6.4 ||
+          location.latitude > 35.7 ||
+          location.longitude < 68.1 ||
+          location.longitude > 97.4
+        ) {
+          setLocationStatus(
+            "Your location is outside India. Tap the map or drag the pin to choose a location.",
+          );
+          return;
+        }
+        setCoordinates(location);
+        setCenterOn(location);
+        setLocationStatus("Pin set to your current location.");
+      },
+      (error) => {
+        if (cancelled || userMovedPin.current) return;
+        setLocationStatus(
+          error.code === error.PERMISSION_DENIED
+            ? "Location access was denied. Tap the map or drag the pin to choose a location."
+            : "Could not find your location. Tap the map or drag the pin to choose a location.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 30_000 },
+    );
+
+    return () => {
+      cancelled = true;
+    };
   }, [initialCoordinates, open]);
+
+  const chooseCoordinates = (point: Coordinates) => {
+    userMovedPin.current = true;
+    setLocationStatus("");
+    setCoordinates(point);
+  };
 
   const confirm = () => {
     onConfirm(coordinates);
@@ -89,7 +168,8 @@ export function PinpointLocationDialog({
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
                 url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
               />
-              <MapClickHandler onPick={setCoordinates} />
+              <CenterMapOnLocation location={centerOn} />
+              <MapClickHandler onPick={chooseCoordinates} />
               <Marker
                 position={[coordinates.latitude, coordinates.longitude]}
                 icon={pinIcon}
@@ -97,7 +177,7 @@ export function PinpointLocationDialog({
                 eventHandlers={{
                   dragend(event) {
                     const point = event.target.getLatLng();
-                    setCoordinates({
+                    chooseCoordinates({
                       latitude: point.lat,
                       longitude: point.lng,
                     });
@@ -110,6 +190,11 @@ export function PinpointLocationDialog({
         <p className="text-sm text-muted-foreground">
           {coordinates.latitude.toFixed(6)}, {coordinates.longitude.toFixed(6)}
         </p>
+        {locationStatus && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {locationStatus}
+          </p>
+        )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
