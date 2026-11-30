@@ -441,7 +441,14 @@ router.get("/reports", async (req, res): Promise<void> => {
     parsed.data.placeId
       ? eq(reportsTable.placeId, parsed.data.placeId)
       : undefined,
-    parsed.data.status ? eq(reportsTable.status, parsed.data.status) : undefined,
+    parsed.data.status?.toLowerCase() === "pending"
+      ? or(
+          eq(reportsTable.status, "pending"),
+          eq(reportsTable.status, "Submitted"),
+        )
+      : parsed.data.status
+        ? eq(reportsTable.status, parsed.data.status)
+        : undefined,
   ].filter(Boolean);
   const rows = await db
     .select()
