@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { useListPlaces, Place } from "@workspace/api-client-react";
-import { Link } from "wouter";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, MapPin, Filter, AlertCircle, ChevronRight, Navigation2, CheckCircle, Flag } from "lucide-react";
+import { Search, MapPin, Filter, AlertCircle, CheckCircle, Flag } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { CanvasMap } from "@/components/map/CanvasMap";
+import { MapPlaceDetails } from "@/components/map/MapPlaceDetails";
 
 export default function MapPage() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -39,10 +38,10 @@ export default function MapPage() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] md:h-[calc(100vh-8rem)] animate-in fade-in duration-500">
+    <div className="flex flex-col md:h-[calc(100vh-8rem)] animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row gap-4 h-full">
         {/* Sidebar List */}
-        <div className="w-full md:w-[350px] lg:w-[400px] flex flex-col gap-4 h-full shrink-0">
+        <div className="w-full md:w-[350px] lg:w-[400px] flex flex-col gap-4 h-[340px] md:h-full shrink-0">
           <div className="space-y-4">
             <div>
               <h1 className="text-2xl font-display font-bold text-foreground">Explore Places</h1>
@@ -130,7 +129,7 @@ export default function MapPage() {
         </div>
 
         {/* Map Area */}
-        <div className="flex-1 rounded-2xl overflow-hidden relative min-h-[300px] md:min-h-0 bg-muted/20 border border-border shadow-sm flex flex-col">
+        <div className="flex-1 rounded-2xl overflow-hidden relative isolate min-h-[480px] md:min-h-0 bg-muted/20 border border-border shadow-sm flex flex-col">
           {isLoading ? (
             <Skeleton className="w-full h-full" />
           ) : (
@@ -138,42 +137,13 @@ export default function MapPage() {
               places={places || []} 
               selectedPlaceId={selectedPlace?.id}
               onSelectPlace={setSelectedPlace}
-              className="w-full h-full border-0 rounded-none shadow-none"
+              className="absolute inset-0 z-0 w-full h-full border-0 rounded-none shadow-none"
             />
           )}
 
           {/* Place Detail Overlay */}
           {selectedPlace && (
-            <div className="absolute bottom-4 left-4 right-4 sm:left-auto sm:w-[320px] bg-white rounded-xl shadow-lg border border-border p-4 animate-in slide-in-from-bottom-4 zoom-in-95 duration-200">
-              <div className="flex justify-between items-start mb-2">
-                <div>
-                  <h3 className="font-display font-bold text-lg leading-tight">{selectedPlace.name}</h3>
-                  <p className="text-xs text-muted-foreground">{selectedPlace.address}</p>
-                </div>
-                <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-2 text-muted-foreground hover:text-foreground" onClick={() => setSelectedPlace(null)}>
-                  ✕
-                </Button>
-              </div>
-              
-              <div className="flex gap-2 my-3">
-                <Badge variant="secondary" className="font-medium">
-                  {selectedPlace.status}
-                </Badge>
-              </div>
-
-              <div className="flex gap-2">
-                <Link href={`/places/${selectedPlace.id}`} className="flex-1">
-                  <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                    View Details
-                  </Button>
-                </Link>
-                <Button variant="outline" size="icon" className="shrink-0" asChild>
-                  <a href={`https://www.openstreetmap.org/?mlat=${selectedPlace.latitude}&mlon=${selectedPlace.longitude}#map=18/${selectedPlace.latitude}/${selectedPlace.longitude}`} target="_blank" rel="noreferrer" aria-label="View location on OpenStreetMap">
-                    <Navigation2 className="h-4 w-4" />
-                  </a>
-                </Button>
-              </div>
-            </div>
+            <MapPlaceDetails key={selectedPlace.id} place={selectedPlace} onClose={() => setSelectedPlace(null)} />
           )}
         </div>
       </div>
