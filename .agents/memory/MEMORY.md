@@ -1,1 +1,2 @@
 - [OpenStreetMap geocoding](openstreetmap-geocoding.md) — Keep public Nominatim requests user-initiated and rate-limited; avoid autocomplete.
+- [Wizard submission safety](wizard-submission-safety.md) — Keep navigation and final submission separate; React can change button semantics during the same click.

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -251,23 +251,6 @@ export default function ReportWizard() {
   const handleNext = () => setStep(s => Math.min(s + 1, 4));
   const handleBack = () => setStep(s => Math.max(s - 1, 1));
 
-  const handleWizardSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    // A browser may submit a form implicitly (for example, when Enter is
-    // pressed). Keep that from bypassing the dedicated photo/review step.
-    if (step !== 4) {
-      if (
-        step === 3 &&
-        affectedGroups.length > 0 &&
-        (watch("description") ?? "").trim().length >= 10
-      ) {
-        setStep(4);
-      }
-      return;
-    }
-    void handleSubmit(onSubmit)(event);
-  };
-
   const onSubmit = async (data: FormData) => {
     try {
       setUploading(true);
@@ -434,7 +417,9 @@ export default function ReportWizard() {
         </div>
       </div>
 
-      <form onSubmit={handleWizardSubmit}>
+      {/* Only the final button's explicit click submits. Native form submission
+          must not run after React replaces Next with the final action. */}
+      <form onSubmit={(event) => event.preventDefault()}>
         <Card className="rounded-3xl border-border shadow-md overflow-hidden">
           <CardHeader className="bg-muted/30 border-b border-border pb-6">
             <CardTitle className="font-display text-2xl">
@@ -793,6 +778,7 @@ export default function ReportWizard() {
             
             {step < 4 ? (
               <Button 
+                key="next-step"
                 type="button" 
                 onClick={handleNext} 
                 className="rounded-xl px-8 h-12 bg-primary text-primary-foreground hover:bg-primary/90"
@@ -808,7 +794,13 @@ export default function ReportWizard() {
               </Button>
             ) : (
               <Button 
-                type="submit" 
+                key="submit-report"
+                type="button"
+                onClick={(event) => {
+                  // Ignore the second click of a double-click on Next Step.
+                  if (event.detail > 1 || step !== 4) return;
+                  void handleSubmit(onSubmit)();
+                }}
                 className="rounded-xl px-8 h-12 bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:shadow-lg transition-all"
                 disabled={!isValid || isSubmitting || uploading}
               >
