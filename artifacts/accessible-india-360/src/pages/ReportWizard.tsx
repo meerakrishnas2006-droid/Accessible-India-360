@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,6 +40,14 @@ const formSchema = z.object({
   description: z.string().min(10, "Please provide a detailed description (min 10 characters)"),
   affectedGroups: z.array(z.string()).min(1, "Select at least one affected group"),
   photoFile: z.any().optional(),
+}).superRefine((data, context) => {
+  if (data.placeId.startsWith("new-location:") && data.placeName.trim().length < 2) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["placeName"],
+      message: "Please enter the place name",
+    });
+  }
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -158,12 +166,11 @@ export default function ReportWizard() {
 
   const selectCustomLocation = (
     coordinates: Coordinates,
-    name: string,
     details?: Partial<GeocodingResult>,
   ) => {
     const location: GeocodingResult = {
       id: details?.id ?? `pin-${coordinates.latitude}-${coordinates.longitude}`,
-      name: details?.name ?? name,
+      name: details?.name ?? "",
       address:
         details?.address ??
         `Near ${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)}`,
@@ -207,7 +214,7 @@ export default function ReportWizard() {
           });
           return;
         }
-        selectCustomLocation(point, "My current location");
+        selectCustomLocation(point);
         setReverseCoords(point);
       },
       (error) =>
@@ -237,12 +244,29 @@ export default function ReportWizard() {
       });
       return;
     }
-    selectCustomLocation(point, "Pinned location");
+    selectCustomLocation(point);
     setReverseCoords(point);
   };
 
   const handleNext = () => setStep(s => Math.min(s + 1, 4));
   const handleBack = () => setStep(s => Math.max(s - 1, 1));
+
+  const handleWizardSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    // A browser may submit a form implicitly (for example, when Enter is
+    // pressed). Keep that from bypassing the dedicated photo/review step.
+    if (step !== 4) {
+      if (
+        step === 3 &&
+        affectedGroups.length > 0 &&
+        (watch("description") ?? "").trim().length >= 10
+      ) {
+        setStep(4);
+      }
+      return;
+    }
+    void handleSubmit(onSubmit)(event);
+  };
 
   const onSubmit = async (data: FormData) => {
     try {
@@ -410,7 +434,7 @@ export default function ReportWizard() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={handleWizardSubmit}>
         <Card className="rounded-3xl border-border shadow-md overflow-hidden">
           <CardHeader className="bg-muted/30 border-b border-border pb-6">
             <CardTitle className="font-display text-2xl">
@@ -572,7 +596,7 @@ export default function ReportWizard() {
                   {newLocation && (
                     <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
                       <Label htmlFor="new-place-name" className="font-semibold">
-                        Name this location
+                        Name this place
                       </Label>
                       <Input
                         id="new-place-name"
@@ -583,10 +607,15 @@ export default function ReportWizard() {
                             current ? { ...current, name: event.target.value } : current,
                           );
                         }}
-                        placeholder='e.g. "Ramp near Platform 2"'
+                        placeholder='Enter a place name, e.g. "Central Station"'
                         maxLength={160}
                         className="h-12 rounded-xl bg-white"
                       />
+                      {errors.placeName && (
+                        <p className="text-sm text-destructive" role="alert">
+                          {errors.placeName.message}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         {reverseLoading ? "Looking up the nearby address…" : newLocation.address}
                       </p>
@@ -768,7 +797,9 @@ export default function ReportWizard() {
                 onClick={handleNext} 
                 className="rounded-xl px-8 h-12 bg-primary text-primary-foreground hover:bg-primary/90"
                 disabled={
-                  (step === 1 && !watch("placeId")) || 
+                  (step === 1 &&
+                    (!watch("placeId") ||
+                      (!!newLocation && (placeName ?? "").trim().length < 2))) ||
                   (step === 2 && (!watch("category") || watch("barrier").length < 3)) ||
                   (step === 3 && (watch("affectedGroups").length === 0 || watch("description").length < 10))
                 }
