@@ -173,6 +173,44 @@ export const getPlaceResponseTwoReportsItemConfidenceMax = 100;
 
 export const getPlaceResponseTwoReportsItemVerificationCountMin = 0;
 
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistMobilityMin = 3;
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistMobilityMax = 3;
+
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistVisualMin = 3;
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistVisualMax = 3;
+
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistHearingMin = 3;
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistHearingMax = 3;
+
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistCognitiveMin = 3;
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistCognitiveMax = 3;
+
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistCommunicationMin = 3;
+export const getPlaceResponseTwoAccessibilityReportsItemChecklistCommunicationMax = 3;
+
+export const getPlaceResponseTwoAccessibilityReportsItemScoresMobilityMin = 0;
+export const getPlaceResponseTwoAccessibilityReportsItemScoresMobilityMax = 100;
+
+export const getPlaceResponseTwoAccessibilityReportsItemScoresVisualMin = 0;
+export const getPlaceResponseTwoAccessibilityReportsItemScoresVisualMax = 100;
+
+export const getPlaceResponseTwoAccessibilityReportsItemScoresHearingMin = 0;
+export const getPlaceResponseTwoAccessibilityReportsItemScoresHearingMax = 100;
+
+export const getPlaceResponseTwoAccessibilityReportsItemScoresCognitiveMin = 0;
+export const getPlaceResponseTwoAccessibilityReportsItemScoresCognitiveMax = 100;
+
+export const getPlaceResponseTwoAccessibilityReportsItemScoresCommunicationMin = 0;
+export const getPlaceResponseTwoAccessibilityReportsItemScoresCommunicationMax = 100;
+
+export const getPlaceResponseTwoAccessibilityReportsItemVerificationCountMin = 0;
+
+export const getPlaceResponseTwoAccessibilityReportCountsSubmittedMin = 0;
+
+export const getPlaceResponseTwoAccessibilityReportCountsVerifiedMin = 0;
+
+export const getPlaceResponseTwoAccessibilityReportCountsUnderReviewMin = 0;
+
 
 
 export const GetPlaceResponse = zod.object({
@@ -223,6 +261,36 @@ export const GetPlaceResponse = zod.object({
   "verificationCount": zod.number().int().min(getPlaceResponseTwoReportsItemVerificationCountMin),
   "demo": zod.boolean()
 })),
+  "accessibilityReports": zod.array(zod.object({
+  "id": zod.string(),
+  "placeId": zod.string(),
+  "placeName": zod.string(),
+  "checklist": zod.object({
+  "mobility": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(getPlaceResponseTwoAccessibilityReportsItemChecklistMobilityMin).max(getPlaceResponseTwoAccessibilityReportsItemChecklistMobilityMax),
+  "visual": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(getPlaceResponseTwoAccessibilityReportsItemChecklistVisualMin).max(getPlaceResponseTwoAccessibilityReportsItemChecklistVisualMax),
+  "hearing": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(getPlaceResponseTwoAccessibilityReportsItemChecklistHearingMin).max(getPlaceResponseTwoAccessibilityReportsItemChecklistHearingMax),
+  "cognitive": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(getPlaceResponseTwoAccessibilityReportsItemChecklistCognitiveMin).max(getPlaceResponseTwoAccessibilityReportsItemChecklistCognitiveMax),
+  "communication": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(getPlaceResponseTwoAccessibilityReportsItemChecklistCommunicationMin).max(getPlaceResponseTwoAccessibilityReportsItemChecklistCommunicationMax)
+}),
+  "scores": zod.object({
+  "mobility": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemScoresMobilityMin).max(getPlaceResponseTwoAccessibilityReportsItemScoresMobilityMax),
+  "visual": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemScoresVisualMin).max(getPlaceResponseTwoAccessibilityReportsItemScoresVisualMax),
+  "hearing": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemScoresHearingMin).max(getPlaceResponseTwoAccessibilityReportsItemScoresHearingMax),
+  "cognitive": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemScoresCognitiveMin).max(getPlaceResponseTwoAccessibilityReportsItemScoresCognitiveMax),
+  "communication": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemScoresCommunicationMin).max(getPlaceResponseTwoAccessibilityReportsItemScoresCommunicationMax)
+}),
+  "description": zod.string(),
+  "status": zod.string(),
+  "photoUrls": zod.array(zod.string()),
+  "createdAt": zod.string(),
+  "verificationCount": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemVerificationCountMin),
+  "demo": zod.boolean()
+})),
+  "accessibilityReportCounts": zod.object({
+  "submitted": zod.number().int().min(getPlaceResponseTwoAccessibilityReportCountsSubmittedMin),
+  "verified": zod.number().int().min(getPlaceResponseTwoAccessibilityReportCountsVerifiedMin),
+  "underReview": zod.number().int().min(getPlaceResponseTwoAccessibilityReportCountsUnderReviewMin)
+}),
   "recommendation": zod.string().nullish()
 }))
 
@@ -343,6 +411,248 @@ export const VerifyReportResponse = zod.object({
   "recommendation": zod.string().nullish(),
   "createdAt": zod.string(),
   "verificationCount": zod.number().int().min(verifyReportResponseVerificationCountMin),
+  "demo": zod.boolean()
+})
+
+
+/**
+ * @summary List submitted accessibility checklists
+ */
+export const ListAccessibilityReportsQueryParams = zod.object({
+  "placeId": zod.coerce.string().optional(),
+  "status": zod.coerce.string().optional()
+})
+
+export const listAccessibilityReportsResponseChecklistMobilityMin = 3;
+export const listAccessibilityReportsResponseChecklistMobilityMax = 3;
+
+export const listAccessibilityReportsResponseChecklistVisualMin = 3;
+export const listAccessibilityReportsResponseChecklistVisualMax = 3;
+
+export const listAccessibilityReportsResponseChecklistHearingMin = 3;
+export const listAccessibilityReportsResponseChecklistHearingMax = 3;
+
+export const listAccessibilityReportsResponseChecklistCognitiveMin = 3;
+export const listAccessibilityReportsResponseChecklistCognitiveMax = 3;
+
+export const listAccessibilityReportsResponseChecklistCommunicationMin = 3;
+export const listAccessibilityReportsResponseChecklistCommunicationMax = 3;
+
+export const listAccessibilityReportsResponseScoresMobilityMin = 0;
+export const listAccessibilityReportsResponseScoresMobilityMax = 100;
+
+export const listAccessibilityReportsResponseScoresVisualMin = 0;
+export const listAccessibilityReportsResponseScoresVisualMax = 100;
+
+export const listAccessibilityReportsResponseScoresHearingMin = 0;
+export const listAccessibilityReportsResponseScoresHearingMax = 100;
+
+export const listAccessibilityReportsResponseScoresCognitiveMin = 0;
+export const listAccessibilityReportsResponseScoresCognitiveMax = 100;
+
+export const listAccessibilityReportsResponseScoresCommunicationMin = 0;
+export const listAccessibilityReportsResponseScoresCommunicationMax = 100;
+
+export const listAccessibilityReportsResponseVerificationCountMin = 0;
+
+
+
+export const ListAccessibilityReportsResponseItem = zod.object({
+  "id": zod.string(),
+  "placeId": zod.string(),
+  "placeName": zod.string(),
+  "checklist": zod.object({
+  "mobility": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(listAccessibilityReportsResponseChecklistMobilityMin).max(listAccessibilityReportsResponseChecklistMobilityMax),
+  "visual": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(listAccessibilityReportsResponseChecklistVisualMin).max(listAccessibilityReportsResponseChecklistVisualMax),
+  "hearing": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(listAccessibilityReportsResponseChecklistHearingMin).max(listAccessibilityReportsResponseChecklistHearingMax),
+  "cognitive": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(listAccessibilityReportsResponseChecklistCognitiveMin).max(listAccessibilityReportsResponseChecklistCognitiveMax),
+  "communication": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(listAccessibilityReportsResponseChecklistCommunicationMin).max(listAccessibilityReportsResponseChecklistCommunicationMax)
+}),
+  "scores": zod.object({
+  "mobility": zod.number().int().min(listAccessibilityReportsResponseScoresMobilityMin).max(listAccessibilityReportsResponseScoresMobilityMax),
+  "visual": zod.number().int().min(listAccessibilityReportsResponseScoresVisualMin).max(listAccessibilityReportsResponseScoresVisualMax),
+  "hearing": zod.number().int().min(listAccessibilityReportsResponseScoresHearingMin).max(listAccessibilityReportsResponseScoresHearingMax),
+  "cognitive": zod.number().int().min(listAccessibilityReportsResponseScoresCognitiveMin).max(listAccessibilityReportsResponseScoresCognitiveMax),
+  "communication": zod.number().int().min(listAccessibilityReportsResponseScoresCommunicationMin).max(listAccessibilityReportsResponseScoresCommunicationMax)
+}),
+  "description": zod.string(),
+  "status": zod.string(),
+  "photoUrls": zod.array(zod.string()),
+  "createdAt": zod.string(),
+  "verificationCount": zod.number().int().min(listAccessibilityReportsResponseVerificationCountMin),
+  "demo": zod.boolean()
+})
+export const ListAccessibilityReportsResponse = zod.array(ListAccessibilityReportsResponseItem)
+
+
+/**
+ * @summary Submit an accessibility checklist for a place
+ */
+export const createAccessibilityReportBodyChecklistMobilityMin = 3;
+export const createAccessibilityReportBodyChecklistMobilityMax = 3;
+
+export const createAccessibilityReportBodyChecklistVisualMin = 3;
+export const createAccessibilityReportBodyChecklistVisualMax = 3;
+
+export const createAccessibilityReportBodyChecklistHearingMin = 3;
+export const createAccessibilityReportBodyChecklistHearingMax = 3;
+
+export const createAccessibilityReportBodyChecklistCognitiveMin = 3;
+export const createAccessibilityReportBodyChecklistCognitiveMax = 3;
+
+export const createAccessibilityReportBodyChecklistCommunicationMin = 3;
+export const createAccessibilityReportBodyChecklistCommunicationMax = 3;
+
+export const createAccessibilityReportBodyDescriptionMin = 10;
+export const createAccessibilityReportBodyDescriptionMax = 3000;
+
+export const createAccessibilityReportBodyPhotoUrlsMax = 3;
+
+
+
+export const CreateAccessibilityReportBody = zod.object({
+  "placeId": zod.string(),
+  "placeName": zod.string(),
+  "checklist": zod.object({
+  "mobility": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportBodyChecklistMobilityMin).max(createAccessibilityReportBodyChecklistMobilityMax),
+  "visual": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportBodyChecklistVisualMin).max(createAccessibilityReportBodyChecklistVisualMax),
+  "hearing": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportBodyChecklistHearingMin).max(createAccessibilityReportBodyChecklistHearingMax),
+  "cognitive": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportBodyChecklistCognitiveMin).max(createAccessibilityReportBodyChecklistCognitiveMax),
+  "communication": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportBodyChecklistCommunicationMin).max(createAccessibilityReportBodyChecklistCommunicationMax)
+}),
+  "description": zod.string().min(createAccessibilityReportBodyDescriptionMin).max(createAccessibilityReportBodyDescriptionMax),
+  "photoUrls": zod.array(zod.string()).max(createAccessibilityReportBodyPhotoUrlsMax).optional()
+})
+
+export const createAccessibilityReportResponseChecklistMobilityMin = 3;
+export const createAccessibilityReportResponseChecklistMobilityMax = 3;
+
+export const createAccessibilityReportResponseChecklistVisualMin = 3;
+export const createAccessibilityReportResponseChecklistVisualMax = 3;
+
+export const createAccessibilityReportResponseChecklistHearingMin = 3;
+export const createAccessibilityReportResponseChecklistHearingMax = 3;
+
+export const createAccessibilityReportResponseChecklistCognitiveMin = 3;
+export const createAccessibilityReportResponseChecklistCognitiveMax = 3;
+
+export const createAccessibilityReportResponseChecklistCommunicationMin = 3;
+export const createAccessibilityReportResponseChecklistCommunicationMax = 3;
+
+export const createAccessibilityReportResponseScoresMobilityMin = 0;
+export const createAccessibilityReportResponseScoresMobilityMax = 100;
+
+export const createAccessibilityReportResponseScoresVisualMin = 0;
+export const createAccessibilityReportResponseScoresVisualMax = 100;
+
+export const createAccessibilityReportResponseScoresHearingMin = 0;
+export const createAccessibilityReportResponseScoresHearingMax = 100;
+
+export const createAccessibilityReportResponseScoresCognitiveMin = 0;
+export const createAccessibilityReportResponseScoresCognitiveMax = 100;
+
+export const createAccessibilityReportResponseScoresCommunicationMin = 0;
+export const createAccessibilityReportResponseScoresCommunicationMax = 100;
+
+export const createAccessibilityReportResponseVerificationCountMin = 0;
+
+
+
+export const CreateAccessibilityReportResponse = zod.object({
+  "id": zod.string(),
+  "placeId": zod.string(),
+  "placeName": zod.string(),
+  "checklist": zod.object({
+  "mobility": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportResponseChecklistMobilityMin).max(createAccessibilityReportResponseChecklistMobilityMax),
+  "visual": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportResponseChecklistVisualMin).max(createAccessibilityReportResponseChecklistVisualMax),
+  "hearing": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportResponseChecklistHearingMin).max(createAccessibilityReportResponseChecklistHearingMax),
+  "cognitive": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportResponseChecklistCognitiveMin).max(createAccessibilityReportResponseChecklistCognitiveMax),
+  "communication": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(createAccessibilityReportResponseChecklistCommunicationMin).max(createAccessibilityReportResponseChecklistCommunicationMax)
+}),
+  "scores": zod.object({
+  "mobility": zod.number().int().min(createAccessibilityReportResponseScoresMobilityMin).max(createAccessibilityReportResponseScoresMobilityMax),
+  "visual": zod.number().int().min(createAccessibilityReportResponseScoresVisualMin).max(createAccessibilityReportResponseScoresVisualMax),
+  "hearing": zod.number().int().min(createAccessibilityReportResponseScoresHearingMin).max(createAccessibilityReportResponseScoresHearingMax),
+  "cognitive": zod.number().int().min(createAccessibilityReportResponseScoresCognitiveMin).max(createAccessibilityReportResponseScoresCognitiveMax),
+  "communication": zod.number().int().min(createAccessibilityReportResponseScoresCommunicationMin).max(createAccessibilityReportResponseScoresCommunicationMax)
+}),
+  "description": zod.string(),
+  "status": zod.string(),
+  "photoUrls": zod.array(zod.string()),
+  "createdAt": zod.string(),
+  "verificationCount": zod.number().int().min(createAccessibilityReportResponseVerificationCountMin),
+  "demo": zod.boolean()
+})
+
+
+/**
+ * @summary Verify or flag an accessibility checklist
+ */
+export const VerifyAccessibilityReportParams = zod.object({
+  "reportId": zod.coerce.string()
+})
+
+export const VerifyAccessibilityReportBody = zod.object({
+  "action": zod.enum(['confirm-accessibility', 'needs-review'])
+})
+
+export const verifyAccessibilityReportResponseChecklistMobilityMin = 3;
+export const verifyAccessibilityReportResponseChecklistMobilityMax = 3;
+
+export const verifyAccessibilityReportResponseChecklistVisualMin = 3;
+export const verifyAccessibilityReportResponseChecklistVisualMax = 3;
+
+export const verifyAccessibilityReportResponseChecklistHearingMin = 3;
+export const verifyAccessibilityReportResponseChecklistHearingMax = 3;
+
+export const verifyAccessibilityReportResponseChecklistCognitiveMin = 3;
+export const verifyAccessibilityReportResponseChecklistCognitiveMax = 3;
+
+export const verifyAccessibilityReportResponseChecklistCommunicationMin = 3;
+export const verifyAccessibilityReportResponseChecklistCommunicationMax = 3;
+
+export const verifyAccessibilityReportResponseScoresMobilityMin = 0;
+export const verifyAccessibilityReportResponseScoresMobilityMax = 100;
+
+export const verifyAccessibilityReportResponseScoresVisualMin = 0;
+export const verifyAccessibilityReportResponseScoresVisualMax = 100;
+
+export const verifyAccessibilityReportResponseScoresHearingMin = 0;
+export const verifyAccessibilityReportResponseScoresHearingMax = 100;
+
+export const verifyAccessibilityReportResponseScoresCognitiveMin = 0;
+export const verifyAccessibilityReportResponseScoresCognitiveMax = 100;
+
+export const verifyAccessibilityReportResponseScoresCommunicationMin = 0;
+export const verifyAccessibilityReportResponseScoresCommunicationMax = 100;
+
+export const verifyAccessibilityReportResponseVerificationCountMin = 0;
+
+
+
+export const VerifyAccessibilityReportResponse = zod.object({
+  "id": zod.string(),
+  "placeId": zod.string(),
+  "placeName": zod.string(),
+  "checklist": zod.object({
+  "mobility": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(verifyAccessibilityReportResponseChecklistMobilityMin).max(verifyAccessibilityReportResponseChecklistMobilityMax),
+  "visual": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(verifyAccessibilityReportResponseChecklistVisualMin).max(verifyAccessibilityReportResponseChecklistVisualMax),
+  "hearing": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(verifyAccessibilityReportResponseChecklistHearingMin).max(verifyAccessibilityReportResponseChecklistHearingMax),
+  "cognitive": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(verifyAccessibilityReportResponseChecklistCognitiveMin).max(verifyAccessibilityReportResponseChecklistCognitiveMax),
+  "communication": zod.array(zod.enum(['accessible', 'partial', 'inaccessible', 'not-applicable'])).min(verifyAccessibilityReportResponseChecklistCommunicationMin).max(verifyAccessibilityReportResponseChecklistCommunicationMax)
+}),
+  "scores": zod.object({
+  "mobility": zod.number().int().min(verifyAccessibilityReportResponseScoresMobilityMin).max(verifyAccessibilityReportResponseScoresMobilityMax),
+  "visual": zod.number().int().min(verifyAccessibilityReportResponseScoresVisualMin).max(verifyAccessibilityReportResponseScoresVisualMax),
+  "hearing": zod.number().int().min(verifyAccessibilityReportResponseScoresHearingMin).max(verifyAccessibilityReportResponseScoresHearingMax),
+  "cognitive": zod.number().int().min(verifyAccessibilityReportResponseScoresCognitiveMin).max(verifyAccessibilityReportResponseScoresCognitiveMax),
+  "communication": zod.number().int().min(verifyAccessibilityReportResponseScoresCommunicationMin).max(verifyAccessibilityReportResponseScoresCommunicationMax)
+}),
+  "description": zod.string(),
+  "status": zod.string(),
+  "photoUrls": zod.array(zod.string()),
+  "createdAt": zod.string(),
+  "verificationCount": zod.number().int().min(verifyAccessibilityReportResponseVerificationCountMin),
   "demo": zod.boolean()
 })
 

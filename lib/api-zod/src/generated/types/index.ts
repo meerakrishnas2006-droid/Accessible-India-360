@@ -6,6 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './accessibilityChecklist';
+export * from './accessibilityChecklistCognitiveItem';
+export * from './accessibilityChecklistCommunicationItem';
+export * from './accessibilityChecklistHearingItem';
+export * from './accessibilityChecklistMobilityItem';
+export * from './accessibilityChecklistVisualItem';
+export * from './accessibilityReport';
+export * from './accessibilityReportCounts';
+export * from './accessibilityReportInput';
+export * from './accessibilityReportScores';
+export * from './accessibilityReportVerificationInput';
+export * from './accessibilityReportVerificationInputAction';
 export * from './accessibilityScores';
 export * from './activity';
 export * from './badRequestResponse';
@@ -16,6 +28,7 @@ export * from './error';
 export * from './geocodingResult';
 export * from './healthStatus';
 export * from './knowledgeArticle';
+export * from './listAccessibilityReportsParams';
 export * from './listKnowledgeBaseParams';
 export * from './listPlacesParams';
 export * from './listReportsParams';

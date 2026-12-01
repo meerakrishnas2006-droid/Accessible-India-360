@@ -4,15 +4,20 @@ import { Router, type IRouter } from "express";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
   db,
+  accessibilityReportsTable,
   knowledgeArticlesTable,
   placesTable,
   reportsTable,
+  type AccessibilityChecklist,
+  type AccessibilityDimension,
 } from "@workspace/db";
 import {
   CreatePlaceBody,
   CreatePlaceResponse,
   CreateReportBody,
   CreateReportResponse,
+  CreateAccessibilityReportBody,
+  CreateAccessibilityReportResponse,
   GetDashboardSummaryResponse,
   GetPlaceParams,
   GetPlaceResponse,
@@ -23,6 +28,8 @@ import {
   ListPlacesResponse,
   ListReportsQueryParams,
   ListReportsResponse,
+  ListAccessibilityReportsQueryParams,
+  ListAccessibilityReportsResponse,
   ReverseGeocodeQueryParams,
   ReverseGeocodeResponse,
   SearchGeocodingQueryParams,
@@ -30,6 +37,9 @@ import {
   VerifyReportBody,
   VerifyReportParams,
   VerifyReportResponse,
+  VerifyAccessibilityReportBody,
+  VerifyAccessibilityReportParams,
+  VerifyAccessibilityReportResponse,
 } from "@workspace/api-zod";
 import { ObjectStorageService } from "../lib/objectStorage";
 
@@ -283,6 +293,91 @@ function reportResponse(report: typeof reportsTable.$inferSelect) {
   };
 }
 
+const accessDimensions: AccessibilityDimension[] = [
+  "mobility",
+  "visual",
+  "hearing",
+  "cognitive",
+  "communication",
+];
+const accessCheckValue: Record<string, number> = {
+  accessible: 100,
+  partial: 50,
+  inaccessible: 0,
+};
+
+function scoreChecklist(checklist: AccessibilityChecklist) {
+  const result = {} as Record<AccessibilityDimension, number>;
+  for (const dimension of accessDimensions) {
+    const applicable = checklist[dimension].filter((answer) => answer !== "not-applicable");
+    if (!applicable.length) return null;
+    result[dimension] = Math.round(
+      applicable.reduce((sum, answer) => sum + accessCheckValue[answer], 0) /
+        applicable.length,
+    );
+  }
+  return result;
+}
+
+function accessibilityReportResponse(
+  report: typeof accessibilityReportsTable.$inferSelect,
+) {
+  return {
+    ...report,
+    createdAt: report.createdAt.toISOString(),
+  };
+}
+
+async function recalculatePlaceAccessibility(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  placeId: string,
+) {
+  const verifiedReports = await tx
+    .select()
+    .from(accessibilityReportsTable)
+    .where(
+      and(
+        eq(accessibilityReportsTable.placeId, placeId),
+        eq(accessibilityReportsTable.status, "Community Verified"),
+      ),
+    );
+  const scores = {} as Record<AccessibilityDimension, number>;
+  for (const dimension of accessDimensions) {
+    const answers = verifiedReports.flatMap((report) =>
+      report.checklist[dimension]
+        .filter((answer) => answer !== "not-applicable")
+        .map((answer) => accessCheckValue[answer]),
+    );
+    scores[dimension] = answers.length
+      ? Math.round(answers.reduce((sum, score) => sum + score, 0) / answers.length)
+      : 0;
+  }
+  const hasVerifiedEvidence = verifiedReports.length > 0;
+  const isAccessible =
+    hasVerifiedEvidence &&
+    accessDimensions.every((dimension) => scores[dimension] >= 75);
+  const isInaccessible =
+    hasVerifiedEvidence &&
+    accessDimensions.every((dimension) => scores[dimension] <= 40);
+  await tx
+    .update(placesTable)
+    .set({
+      scores,
+      status: !hasVerifiedEvidence
+        ? "Unverified"
+        : isAccessible
+          ? "Accessible"
+          : isInaccessible
+            ? "Inaccessible"
+            : "Partial",
+      verificationLabel: hasVerifiedEvidence
+        ? "Community Verified"
+        : "Awaiting community verification",
+      lastVerified: new Date(),
+    })
+    .where(eq(placesTable.id, placeId));
+}
+
 router.get("/places", async (req, res): Promise<void> => {
   const parsed = ListPlacesQueryParams.safeParse(req.query);
   if (!parsed.success) {
@@ -423,12 +518,121 @@ router.get("/places/:placeId", async (req, res): Promise<void> => {
     .from(reportsTable)
     .where(eq(reportsTable.placeId, place.id))
     .orderBy(desc(reportsTable.createdAt));
+  const accessibilityReports = await db
+    .select()
+    .from(accessibilityReportsTable)
+    .where(eq(accessibilityReportsTable.placeId, place.id))
+    .orderBy(desc(accessibilityReportsTable.createdAt));
   res.json(
     GetPlaceResponse.parse({
       ...placeResponse(place),
       reports: reports.map(reportResponse),
+      accessibilityReports: accessibilityReports.map(accessibilityReportResponse),
+      accessibilityReportCounts: {
+        submitted: accessibilityReports.filter((report) => report.status === "Submitted").length,
+        verified: accessibilityReports.filter((report) => report.status === "Community Verified").length,
+        underReview: accessibilityReports.filter((report) => report.status === "Under Review").length,
+      },
     }),
   );
+});
+
+router.get("/accessibility-reports", async (req, res): Promise<void> => {
+  const parsed = ListAccessibilityReportsQueryParams.safeParse(req.query);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const status = parsed.data.status?.toLowerCase();
+  const conditions = [
+    parsed.data.placeId
+      ? eq(accessibilityReportsTable.placeId, parsed.data.placeId)
+      : undefined,
+    status === "pending"
+      ? eq(accessibilityReportsTable.status, "Submitted")
+      : parsed.data.status
+        ? eq(accessibilityReportsTable.status, parsed.data.status)
+        : undefined,
+  ].filter(Boolean);
+  const rows = await db
+    .select()
+    .from(accessibilityReportsTable)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(accessibilityReportsTable.createdAt));
+  res.json(ListAccessibilityReportsResponse.parse(rows.map(accessibilityReportResponse)));
+});
+
+router.post("/accessibility-reports", async (req, res): Promise<void> => {
+  const parsed = CreateAccessibilityReportBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const scores = scoreChecklist(parsed.data.checklist);
+  if (!scores) {
+    res.status(400).json({ error: "Each access area needs at least one applicable checklist answer." });
+    return;
+  }
+  const [place] = await db
+    .select({ id: placesTable.id, name: placesTable.name })
+    .from(placesTable)
+    .where(eq(placesTable.id, parsed.data.placeId));
+  if (!place) {
+    res.status(404).json({ error: "Place not found" });
+    return;
+  }
+  const [created] = await db
+    .insert(accessibilityReportsTable)
+    .values({
+      id: `ACCESS-${new Date().getFullYear()}-${randomUUID().slice(0, 6).toUpperCase()}`,
+      ...parsed.data,
+      scores,
+      photoUrls: parsed.data.photoUrls ?? [],
+      status: "Submitted",
+      verificationCount: 0,
+      demo: false,
+    })
+    .returning();
+  res.status(201).json(CreateAccessibilityReportResponse.parse(accessibilityReportResponse(created)));
+});
+
+router.post("/accessibility-reports/:reportId/verify", async (req, res): Promise<void> => {
+  const params = VerifyAccessibilityReportParams.safeParse(req.params);
+  const body = VerifyAccessibilityReportBody.safeParse(req.body);
+  if (!params.success || !body.success) {
+    res.status(400).json({ error: "Invalid accessibility report verification" });
+    return;
+  }
+  const [existing] = await db
+    .select()
+    .from(accessibilityReportsTable)
+    .where(eq(accessibilityReportsTable.id, params.data.reportId));
+  if (!existing) {
+    res.status(404).json({ error: "Accessibility report not found" });
+    return;
+  }
+  const nextStatus =
+    body.data.action === "confirm-accessibility"
+      ? "Community Verified"
+      : "Under Review";
+  const updated = await db.transaction(async (tx) => {
+    const [report] = await tx
+      .update(accessibilityReportsTable)
+      .set({
+        status: nextStatus,
+        verificationCount: sql`${accessibilityReportsTable.verificationCount} + 1`,
+      })
+      .where(eq(accessibilityReportsTable.id, params.data.reportId))
+      .returning();
+    if (
+      body.data.action === "confirm-accessibility" ||
+      existing.status === "Community Verified"
+    ) {
+      await recalculatePlaceAccessibility(tx, existing.placeId);
+    }
+    return report;
+  });
+  res.json(VerifyAccessibilityReportResponse.parse(accessibilityReportResponse(updated)));
 });
 
 router.get("/reports", async (req, res): Promise<void> => {

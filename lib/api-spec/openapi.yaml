@@ -142,6 +142,68 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Report"
+  /accessibility-reports:
+    get:
+      operationId: listAccessibilityReports
+      tags: [reports]
+      summary: List submitted accessibility checklists
+      parameters:
+        - name: placeId
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Accessibility checklist reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AccessibilityReport"
+    post:
+      operationId: createAccessibilityReport
+      tags: [reports]
+      summary: Submit an accessibility checklist for a place
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccessibilityReportInput"
+      responses:
+        "201":
+          description: Accessibility checklist submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessibilityReport"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+  /accessibility-reports/{reportId}/verify:
+    post:
+      operationId: verifyAccessibilityReport
+      tags: [reports]
+      summary: Verify or flag an accessibility checklist
+      parameters:
+        - $ref: "#/components/parameters/ReportId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccessibilityReportVerificationInput"
+      responses:
+        "200":
+          description: Updated accessibility checklist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessibilityReport"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -393,7 +455,7 @@ components:
       allOf:
         - $ref: "#/components/schemas/Place"
         - type: object
-          required: [observations, reports]
+          required: [observations, reports, accessibilityReports, accessibilityReportCounts]
           properties:
             observations:
               type: array
@@ -403,8 +465,98 @@ components:
               type: array
               items:
                 $ref: "#/components/schemas/Report"
+            accessibilityReports:
+              type: array
+              items:
+                $ref: "#/components/schemas/AccessibilityReport"
+            accessibilityReportCounts:
+              $ref: "#/components/schemas/AccessibilityReportCounts"
             recommendation:
               type: ["string", "null"]
+    AccessibilityChecklist:
+      type: object
+      required: [mobility, visual, hearing, cognitive, communication]
+      properties:
+        mobility:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: [accessible, partial, inaccessible, not-applicable] }
+        visual:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: [accessible, partial, inaccessible, not-applicable] }
+        hearing:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: [accessible, partial, inaccessible, not-applicable] }
+        cognitive:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: [accessible, partial, inaccessible, not-applicable] }
+        communication:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { type: string, enum: [accessible, partial, inaccessible, not-applicable] }
+    AccessibilityReportScores:
+      type: object
+      required: [mobility, visual, hearing, cognitive, communication]
+      properties:
+        mobility: { type: integer, minimum: 0, maximum: 100 }
+        visual: { type: integer, minimum: 0, maximum: 100 }
+        hearing: { type: integer, minimum: 0, maximum: 100 }
+        cognitive: { type: integer, minimum: 0, maximum: 100 }
+        communication: { type: integer, minimum: 0, maximum: 100 }
+    AccessibilityReportCounts:
+      type: object
+      required: [submitted, verified, underReview]
+      properties:
+        submitted: { type: integer, minimum: 0 }
+        verified: { type: integer, minimum: 0 }
+        underReview: { type: integer, minimum: 0 }
+    AccessibilityReport:
+      type: object
+      required: [id, placeId, placeName, checklist, scores, description, status, photoUrls, createdAt, verificationCount, demo]
+      properties:
+        id: { type: string }
+        placeId: { type: string }
+        placeName: { type: string }
+        checklist:
+          $ref: "#/components/schemas/AccessibilityChecklist"
+        scores:
+          $ref: "#/components/schemas/AccessibilityReportScores"
+        description: { type: string }
+        status: { type: string }
+        photoUrls:
+          type: array
+          items: { type: string }
+        createdAt: { type: string }
+        verificationCount: { type: integer, minimum: 0 }
+        demo: { type: boolean }
+    AccessibilityReportInput:
+      type: object
+      required: [placeId, placeName, checklist, description]
+      properties:
+        placeId: { type: string }
+        placeName: { type: string }
+        checklist:
+          $ref: "#/components/schemas/AccessibilityChecklist"
+        description: { type: string, minLength: 10, maxLength: 3000 }
+        photoUrls:
+          type: array
+          maxItems: 3
+          items: { type: string }
+    AccessibilityReportVerificationInput:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [confirm-accessibility, needs-review]
     Observation:
       type: object
       required: [category, label, state, detail]

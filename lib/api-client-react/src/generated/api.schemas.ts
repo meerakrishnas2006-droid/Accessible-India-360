@@ -135,12 +135,169 @@ export interface Report {
   demo: boolean;
 }
 
+export type AccessibilityChecklistMobilityItem = typeof AccessibilityChecklistMobilityItem[keyof typeof AccessibilityChecklistMobilityItem];
+
+
+export const AccessibilityChecklistMobilityItem = {
+  accessible: 'accessible',
+  partial: 'partial',
+  inaccessible: 'inaccessible',
+  'not-applicable': 'not-applicable',
+} as const;
+
+export type AccessibilityChecklistVisualItem = typeof AccessibilityChecklistVisualItem[keyof typeof AccessibilityChecklistVisualItem];
+
+
+export const AccessibilityChecklistVisualItem = {
+  accessible: 'accessible',
+  partial: 'partial',
+  inaccessible: 'inaccessible',
+  'not-applicable': 'not-applicable',
+} as const;
+
+export type AccessibilityChecklistHearingItem = typeof AccessibilityChecklistHearingItem[keyof typeof AccessibilityChecklistHearingItem];
+
+
+export const AccessibilityChecklistHearingItem = {
+  accessible: 'accessible',
+  partial: 'partial',
+  inaccessible: 'inaccessible',
+  'not-applicable': 'not-applicable',
+} as const;
+
+export type AccessibilityChecklistCognitiveItem = typeof AccessibilityChecklistCognitiveItem[keyof typeof AccessibilityChecklistCognitiveItem];
+
+
+export const AccessibilityChecklistCognitiveItem = {
+  accessible: 'accessible',
+  partial: 'partial',
+  inaccessible: 'inaccessible',
+  'not-applicable': 'not-applicable',
+} as const;
+
+export type AccessibilityChecklistCommunicationItem = typeof AccessibilityChecklistCommunicationItem[keyof typeof AccessibilityChecklistCommunicationItem];
+
+
+export const AccessibilityChecklistCommunicationItem = {
+  accessible: 'accessible',
+  partial: 'partial',
+  inaccessible: 'inaccessible',
+  'not-applicable': 'not-applicable',
+} as const;
+
+export interface AccessibilityChecklist {
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  mobility: AccessibilityChecklistMobilityItem[];
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  visual: AccessibilityChecklistVisualItem[];
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  hearing: AccessibilityChecklistHearingItem[];
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  cognitive: AccessibilityChecklistCognitiveItem[];
+  /**
+     * @minItems 3
+     * @maxItems 3
+     */
+  communication: AccessibilityChecklistCommunicationItem[];
+}
+
+export interface AccessibilityReportScores {
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  mobility: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  visual: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  hearing: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  cognitive: number;
+  /**
+     * @minimum 0
+     * @maximum 100
+     */
+  communication: number;
+}
+
+export interface AccessibilityReport {
+  id: string;
+  placeId: string;
+  placeName: string;
+  checklist: AccessibilityChecklist;
+  scores: AccessibilityReportScores;
+  description: string;
+  status: string;
+  photoUrls: string[];
+  createdAt: string;
+  /** @minimum 0 */
+  verificationCount: number;
+  demo: boolean;
+}
+
+export interface AccessibilityReportCounts {
+  /** @minimum 0 */
+  submitted: number;
+  /** @minimum 0 */
+  verified: number;
+  /** @minimum 0 */
+  underReview: number;
+}
+
 export type PlaceDetail = Place & ({
   observations: Observation[];
   reports: Report[];
+  accessibilityReports: AccessibilityReport[];
+  accessibilityReportCounts: AccessibilityReportCounts;
   /** @nullable */
   recommendation?: string | null;
 });
+
+export interface AccessibilityReportInput {
+  placeId: string;
+  placeName: string;
+  checklist: AccessibilityChecklist;
+  /**
+     * @minLength 10
+     * @maxLength 3000
+     */
+  description: string;
+  /** @maxItems 3 */
+  photoUrls?: string[];
+}
+
+export type AccessibilityReportVerificationInputAction = typeof AccessibilityReportVerificationInputAction[keyof typeof AccessibilityReportVerificationInputAction];
+
+
+export const AccessibilityReportVerificationInputAction = {
+  'confirm-accessibility': 'confirm-accessibility',
+  'needs-review': 'needs-review',
+} as const;
+
+export interface AccessibilityReportVerificationInput {
+  action: AccessibilityReportVerificationInputAction;
+}
 
 export interface ReportInput {
   placeId: string;
@@ -246,6 +403,11 @@ locality?: LocalityParameter;
 };
 
 export type ListReportsParams = {
+placeId?: string;
+status?: string;
+};
+
+export type ListAccessibilityReportsParams = {
 placeId?: string;
 status?: string;
 };

@@ -1,5 +1,16 @@
 import { useState } from "react";
-import { useListReports, useVerifyReport, Report } from "@workspace/api-client-react";
+import {
+  getGetPlaceQueryKey,
+  getListAccessibilityReportsQueryKey,
+  getListPlacesQueryKey,
+  getListReportsQueryKey,
+  useListAccessibilityReports,
+  useListReports,
+  useVerifyAccessibilityReport,
+  useVerifyReport,
+  type AccessibilityReport,
+  type Report,
+} from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -8,13 +19,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Camera, Flag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { getListReportsQueryKey } from "@workspace/api-client-react";
+import { accessibilityChecklistItems } from "@/components/report/AccessibilityChecklistForm";
 
 export default function VerifyQueue() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: reports, isLoading, isError } = useListReports({ status: "pending" });
+  const {
+    data: accessibilityReports,
+    isLoading: accessibilityReportsLoading,
+    isError: accessibilityReportsError,
+  } = useListAccessibilityReports({ status: "pending" });
   const verifyReport = useVerifyReport();
+  const verifyAccessibilityReport = useVerifyAccessibilityReport();
   
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
@@ -43,6 +60,44 @@ export default function VerifyQueue() {
     );
   };
 
+  const handleAccessibilityVerify = (
+    report: AccessibilityReport,
+    action: "confirm-accessibility" | "needs-review",
+  ) => {
+    setVerifyingId(report.id);
+    verifyAccessibilityReport.mutate(
+      { reportId: report.id, data: { action } },
+      {
+        onSuccess: () => {
+          toast({
+            title: action === "confirm-accessibility" ? "Access report verified" : "Report flagged for review",
+            description: action === "confirm-accessibility"
+              ? "The place scores now include this verified checklist."
+              : "This report will not affect place scores until it is resolved.",
+          });
+          queryClient.invalidateQueries({
+            queryKey: getListAccessibilityReportsQueryKey({ status: "pending" }),
+          });
+          queryClient.invalidateQueries({ queryKey: getGetPlaceQueryKey(report.placeId) });
+          queryClient.invalidateQueries({ queryKey: getListPlacesQueryKey() });
+          setVerifyingId(null);
+        },
+        onError: () => {
+          toast({
+            variant: "destructive",
+            title: "Could not update the access report",
+            description: "Please try again later.",
+          });
+          setVerifyingId(null);
+        },
+      },
+    );
+  };
+
+  const queueIsLoading = isLoading || accessibilityReportsLoading;
+  const queueHasError = isError || accessibilityReportsError;
+  const queueIsEmpty = (reports?.length ?? 0) === 0 && (accessibilityReports?.length ?? 0) === 0;
+
   return (
     <div className="space-y-8 max-w-4xl mx-auto w-full animate-in fade-in duration-500 pb-10">
       <div className="space-y-2 text-center sm:text-left">
@@ -55,17 +110,17 @@ export default function VerifyQueue() {
         </p>
       </div>
 
-      {isError ? (
+      {queueHasError ? (
         <div className="text-center p-8 bg-destructive/5 rounded-2xl border border-destructive/20 text-destructive font-medium">
           Failed to load the verification queue.
         </div>
-      ) : isLoading ? (
+      ) : queueIsLoading ? (
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-64 w-full rounded-2xl" />
           ))}
         </div>
-      ) : reports?.length === 0 ? (
+      ) : queueIsEmpty ? (
         <div className="flex flex-col items-center justify-center py-20 text-center space-y-4 border border-dashed rounded-2xl bg-muted/30">
           <div className="bg-primary/10 p-4 rounded-full">
             <CheckCircle className="h-10 w-10 text-primary" />
@@ -80,6 +135,61 @@ export default function VerifyQueue() {
         </div>
       ) : (
         <div className="space-y-6">
+          {accessibilityReports?.map((report) => (
+            <Card key={report.id} className="overflow-hidden rounded-2xl border-border shadow-sm">
+              <CardHeader className="pb-2">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <Badge className="mb-2">Accessibility checklist</Badge>
+                    <h2 className="font-display text-xl font-bold">{report.placeName}</h2>
+                    <p className="text-sm text-muted-foreground">Submitted {new Date(report.createdAt).toLocaleDateString()}</p>
+                  </div>
+                  <Link href={`/places/${report.placeId}`} className="text-sm font-medium text-primary hover:underline">
+                    View place
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {report.photoUrls.length > 0 && (
+                  <img src={report.photoUrls[0]} alt={`Accessibility evidence at ${report.placeName}`} className="max-h-64 w-full rounded-xl object-cover" />
+                )}
+                <p className="whitespace-pre-wrap text-sm text-foreground/80">{report.description}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {accessibilityChecklistItems.map((section) => (
+                    <section key={section.key} className="rounded-xl border p-3">
+                      <h3 className="mb-2 text-sm font-semibold">{section.label} · {report.scores[section.key]}%</h3>
+                      <ul className="space-y-1.5 text-xs text-muted-foreground">
+                        {section.items.map((item, index) => (
+                          <li key={item}>
+                            {item} — {report.checklist[section.key][index].replaceAll("-", " ")}
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              </CardContent>
+              <CardFooter className="flex flex-col justify-end gap-3 border-t bg-muted/30 p-4 sm:flex-row">
+                <Button
+                  variant="outline"
+                  className="w-full sm:w-auto"
+                  disabled={verifyingId === report.id}
+                  onClick={() => handleAccessibilityVerify(report, "needs-review")}
+                >
+                  <AlertTriangle className="mr-1.5 h-4 w-4" />
+                  Needs review
+                </Button>
+                <Button
+                  className="w-full bg-green-700 text-white hover:bg-green-800 sm:w-auto"
+                  disabled={verifyingId === report.id}
+                  onClick={() => handleAccessibilityVerify(report, "confirm-accessibility")}
+                >
+                  <CheckCircle className="mr-1.5 h-4 w-4" />
+                  Confirm checklist
+                </Button>
+              </CardFooter>
+            </Card>
+          ))}
           {reports?.map((report: Report) => (
             <Card key={report.id} className="rounded-2xl border-border shadow-sm overflow-hidden hover-elevate transition-all">
               <div className="flex flex-col md:flex-row">

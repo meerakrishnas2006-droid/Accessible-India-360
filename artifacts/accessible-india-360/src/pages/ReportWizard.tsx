@@ -5,15 +5,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
   getListPlacesQueryKey,
+  getGetPlaceQueryKey,
   getReverseGeocodeQueryKey,
   getSearchGeocodingQueryKey,
   useCreatePlace,
   useCreateReport,
+  useCreateAccessibilityReport,
   useListPlaces,
   useReverseGeocode,
   useRequestUploadUrl,
   useSearchGeocoding,
   type GeocodingResult,
+  type AccessibilityChecklist,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -31,22 +34,56 @@ import {
   PinpointLocationDialog,
   type Coordinates,
 } from "@/components/map/PinpointLocationDialog";
+import {
+  AccessibilityChecklistForm,
+  type ChecklistAnswers,
+} from "@/components/report/AccessibilityChecklistForm";
 
+const checklistAnswerSchema = z.enum([
+  "",
+  "accessible",
+  "partial",
+  "inaccessible",
+  "not-applicable",
+]);
 const formSchema = z.object({
+  reportType: z.enum(["barrier", "accessibility"]),
   placeId: z.string().min(1, "Please select a location"),
   placeName: z.string(),
-  category: z.string().min(1, "Please select a category"),
-  barrier: z.string().min(3, "Barrier title is required"),
-  description: z.string().min(10, "Please provide a detailed description (min 10 characters)"),
-  affectedGroups: z.array(z.string()).min(1, "Select at least one affected group"),
+  category: z.string().optional(),
+  barrier: z.string().optional(),
+  description: z.string(),
+  affectedGroups: z.array(z.string()),
+  checklist: z.object({
+    mobility: z.array(checklistAnswerSchema).length(3),
+    visual: z.array(checklistAnswerSchema).length(3),
+    hearing: z.array(checklistAnswerSchema).length(3),
+    cognitive: z.array(checklistAnswerSchema).length(3),
+    communication: z.array(checklistAnswerSchema).length(3),
+  }),
   photoFile: z.any().optional(),
 }).superRefine((data, context) => {
+  const addIssue = (path: string, message: string) =>
+    context.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+
   if (data.placeId.startsWith("new-location:") && data.placeName.trim().length < 2) {
-    context.addIssue({
-      code: z.ZodIssueCode.custom,
-      path: ["placeName"],
-      message: "Please enter the place name",
-    });
+    addIssue("placeName", "Please enter the place name");
+  }
+  if (data.description.trim().length < 10) {
+    addIssue("description", "Please provide at least 10 characters of detail");
+  }
+  if (data.reportType === "barrier") {
+    if (!data.category) addIssue("category", "Please select a category");
+    if ((data.barrier ?? "").trim().length < 3) addIssue("barrier", "Barrier title is required");
+    if (!data.affectedGroups.length) addIssue("affectedGroups", "Select at least one affected group");
+  } else {
+    for (const [dimension, answers] of Object.entries(data.checklist)) {
+      if (answers.some((answer) => !answer)) {
+        addIssue("checklist", `Complete all ${dimension} checks`);
+      } else if (answers.every((answer) => answer === "not-applicable")) {
+        addIssue("checklist", `Choose at least one applicable ${dimension} check`);
+      }
+    }
   }
 });
 
@@ -64,6 +101,7 @@ export default function ReportWizard() {
   const queryClient = useQueryClient();
   const createPlace = useCreatePlace();
   const createReport = useCreateReport();
+  const createAccessibilityReport = useCreateAccessibilityReport();
   const requestUploadUrl = useRequestUploadUrl();
 
   const [step, setStep] = useState(initialPlaceId ? 2 : 1);
@@ -146,12 +184,20 @@ export default function ReportWizard() {
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      reportType: "barrier",
       placeId: initialPlaceId,
       placeName: initialPlaceName,
       category: "",
       barrier: "",
       description: "",
       affectedGroups: [],
+      checklist: {
+        mobility: ["", "", ""],
+        visual: ["", "", ""],
+        hearing: ["", "", ""],
+        cognitive: ["", "", ""],
+        communication: ["", "", ""],
+      },
     },
     mode: "onChange",
   });
@@ -160,6 +206,8 @@ export default function ReportWizard() {
   const affectedGroups = watch("affectedGroups");
   const photoFile = watch("photoFile");
   const currentCategory = watch("category");
+  const reportType = watch("reportType");
+  const checklist = watch("checklist") as ChecklistAnswers;
 
   const [uploading, setUploading] = useState(false);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
@@ -285,7 +333,7 @@ export default function ReportWizard() {
         const createdPlace = await createPlace.mutateAsync({
           data: {
             name: data.placeName.trim() || newLocation.name,
-            category: data.category,
+            category: data.category || "public-space",
             address: newLocation.address || "Address not yet verified",
             locality: newLocation.locality,
             city: newLocation.city,
@@ -295,24 +343,37 @@ export default function ReportWizard() {
           },
         });
         placeId = createdPlace.id;
+        setValue("placeId", placeId, { shouldValidate: true });
+        setNewLocation(null);
         await queryClient.invalidateQueries({
           queryKey: getListPlacesQueryKey(),
         });
       }
 
-      // 3. Submit report
-      const result = await createReport.mutateAsync({
-        data: {
-          placeId,
-          placeName: data.placeName,
-          category: data.category,
-          barrier: data.barrier,
-          description: data.description,
-          affectedGroups: data.affectedGroups,
-          photoUrls: photoUrls.length > 0 ? photoUrls : undefined,
-        }
-      });
+      // Barrier reports and positive-access assessments use separate APIs.
+      const result = reportType === "accessibility"
+        ? await createAccessibilityReport.mutateAsync({
+            data: {
+              placeId,
+              placeName: data.placeName,
+              checklist: data.checklist as AccessibilityChecklist,
+              description: data.description,
+              photoUrls: photoUrls.length > 0 ? photoUrls : undefined,
+            },
+          })
+        : await createReport.mutateAsync({
+            data: {
+              placeId,
+              placeName: data.placeName,
+              category: data.category ?? "",
+              barrier: data.barrier ?? "",
+              description: data.description,
+              affectedGroups: data.affectedGroups,
+              photoUrls: photoUrls.length > 0 ? photoUrls : undefined,
+            },
+          });
 
+      await queryClient.invalidateQueries({ queryKey: getGetPlaceQueryKey(placeId) });
       setSubmittedId(result.id);
       setStep(5); // Success step
       
@@ -357,9 +418,13 @@ export default function ReportWizard() {
             </div>
           </div>
           <CardContent className="pt-10 pb-8 px-6 space-y-4">
-            <h2 className="text-3xl font-display font-bold">Report Submitted Successfully</h2>
+            <h2 className="text-3xl font-display font-bold">
+              {reportType === "accessibility" ? "Accessibility Report Submitted" : "Report Submitted Successfully"}
+            </h2>
             <p className="text-muted-foreground text-lg max-w-md mx-auto">
-              Thank you for contributing to Accessible India 360. Your report has been logged and is now in the community verification queue.
+              {reportType === "accessibility"
+                ? "Thank you. Your checklist is awaiting community verification; place scores update after it is verified."
+                : "Thank you for contributing to Accessible India 360. Your report has been logged and is now in the community verification queue."}
             </p>
             <div className="inline-flex items-center gap-2 bg-muted px-4 py-2 rounded-lg font-mono text-sm font-medium mt-4">
               Report ID: {submittedId?.split('-')[0].toUpperCase()}
@@ -387,8 +452,14 @@ export default function ReportWizard() {
         onConfirm={selectMapPin}
       />
       <div className="mb-8">
-        <h1 className="text-3xl font-display font-bold text-foreground">Report an Accessibility Barrier</h1>
-        <p className="text-muted-foreground mt-2">Help document infrastructure issues so they can be addressed.</p>
+        <h1 className="text-3xl font-display font-bold text-foreground">
+          {reportType === "accessibility" ? "Report Accessibility Features" : "Report an Accessibility Barrier"}
+        </h1>
+        <p className="text-muted-foreground mt-2">
+          {reportType === "accessibility"
+            ? "Record what is accessible, partly accessible, or not accessible at this place."
+            : "Help document infrastructure issues so they can be addressed."}
+        </p>
         
         {/* Progress steps */}
         <div className="flex items-center justify-between mt-8 relative">
@@ -411,8 +482,8 @@ export default function ReportWizard() {
         </div>
         <div className="flex justify-between mt-2 text-xs font-semibold text-muted-foreground px-1 uppercase tracking-wider">
           <span>Location</span>
-          <span>Category</span>
-          <span>Details</span>
+          <span>Report type</span>
+          <span>{reportType === "accessibility" ? "Checklist" : "Details"}</span>
           <span>Photo</span>
         </div>
       </div>
@@ -424,8 +495,8 @@ export default function ReportWizard() {
           <CardHeader className="bg-muted/30 border-b border-border pb-6">
             <CardTitle className="font-display text-2xl">
               {step === 1 && "Where is the barrier located?"}
-              {step === 2 && "What kind of barrier is it?"}
-              {step === 3 && "Who is affected & details"}
+              {step === 2 && "What would you like to report?"}
+              {step === 3 && (reportType === "accessibility" ? "Accessibility checklist" : "Who is affected & details")}
               {step === 4 && "Evidence & Final Review"}
             </CardTitle>
           </CardHeader>
@@ -625,57 +696,117 @@ export default function ReportWizard() {
                   <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setStep(1)}>Change</Button>
                 </div>
 
-                <div className="space-y-4">
-                  <Label className="text-base font-semibold">Category of Infrastructure</Label>
-                  <Controller
-                    control={control}
-                    name="category"
-                    render={({ field }) => (
-                      <RadioGroup 
-                        onValueChange={field.onChange} 
-                        value={field.value}
-                        className="grid grid-cols-1 sm:grid-cols-2 gap-4"
-                      >
-                        {[
-                          { id: "entrance", label: "Entrance / Entrance Door" },
-                          { id: "pathway", label: "Pathways / Sidewalks" },
-                          { id: "washroom", label: "Restrooms / Washrooms" },
-                          { id: "parking", label: "Parking" },
-                          { id: "transit", label: "Public Transit Access" },
-                          { id: "signage", label: "Signage / Wayfinding" },
-                        ].map((cat) => (
-                          <div key={cat.id}>
-                            <RadioGroupItem value={cat.id} id={cat.id} className="peer sr-only" />
-                            <Label
-                              htmlFor={cat.id}
-                              className="flex items-center justify-between rounded-xl border-2 border-muted bg-white p-4 hover:bg-muted/50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5 cursor-pointer transition-all"
-                            >
-                              <span className="font-medium text-foreground">{cat.label}</span>
-                            </Label>
-                          </div>
-                        ))}
-                      </RadioGroup>
-                    )}
-                  />
-                  {errors.category && <p className="text-destructive text-sm font-medium flex items-center mt-1"><AlertCircle className="h-4 w-4 mr-1" /> {errors.category.message}</p>}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Button
+                    type="button"
+                    variant={reportType === "barrier" ? "default" : "outline"}
+                    aria-pressed={reportType === "barrier"}
+                    className="h-auto min-h-16 justify-start whitespace-normal text-left"
+                    onClick={() => setValue("reportType", "barrier", { shouldDirty: true, shouldValidate: true })}
+                  >
+                    Report a barrier
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={reportType === "accessibility" ? "default" : "outline"}
+                    aria-pressed={reportType === "accessibility"}
+                    className="h-auto min-h-16 justify-start whitespace-normal text-left"
+                    onClick={() => setValue("reportType", "accessibility", { shouldDirty: true, shouldValidate: true })}
+                  >
+                    Report accessibility features
+                  </Button>
                 </div>
 
-                <div className="space-y-3">
-                  <Label htmlFor="barrier" className="text-base font-semibold">Brief Title for the Barrier</Label>
-                  <Input 
-                    id="barrier"
-                    {...register("barrier")}
-                    placeholder="e.g. No ramp at main entrance, Broken elevator..." 
-                    className="h-12 rounded-xl text-base shadow-xs"
-                  />
-                  {errors.barrier && <p className="text-destructive text-sm font-medium flex items-center mt-1"><AlertCircle className="h-4 w-4 mr-1" /> {errors.barrier.message}</p>}
-                </div>
+                {reportType === "barrier" ? (
+                  <>
+                    <div className="space-y-4">
+                      <Label className="text-base font-semibold">Category of Infrastructure</Label>
+                      <Controller
+                        control={control}
+                        name="category"
+                        render={({ field }) => (
+                          <RadioGroup
+                            onValueChange={field.onChange}
+                            value={field.value}
+                            className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                          >
+                            {[
+                              { id: "entrance", label: "Entrance / Entrance Door" },
+                              { id: "pathway", label: "Pathways / Sidewalks" },
+                              { id: "washroom", label: "Restrooms / Washrooms" },
+                              { id: "parking", label: "Parking" },
+                              { id: "transit", label: "Public Transit Access" },
+                              { id: "signage", label: "Signage / Wayfinding" },
+                            ].map((cat) => (
+                              <div key={cat.id}>
+                                <RadioGroupItem value={cat.id} id={cat.id} className="peer sr-only" />
+                                <Label
+                                  htmlFor={cat.id}
+                                  className="flex cursor-pointer items-center justify-between rounded-xl border-2 border-muted bg-white p-4 transition-all hover:bg-muted/50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5"
+                                >
+                                  <span className="font-medium text-foreground">{cat.label}</span>
+                                </Label>
+                              </div>
+                            ))}
+                          </RadioGroup>
+                        )}
+                      />
+                      {errors.category && <p className="mt-1 flex items-center text-sm font-medium text-destructive"><AlertCircle className="mr-1 h-4 w-4" /> {errors.category.message}</p>}
+                    </div>
+                    <div className="space-y-3">
+                      <Label htmlFor="barrier" className="text-base font-semibold">Brief Title for the Barrier</Label>
+                      <Input
+                        id="barrier"
+                        {...register("barrier")}
+                        placeholder="e.g. No ramp at main entrance, Broken elevator..."
+                        className="h-12 rounded-xl text-base shadow-xs"
+                      />
+                      {errors.barrier && <p className="mt-1 flex items-center text-sm font-medium text-destructive"><AlertCircle className="mr-1 h-4 w-4" /> {errors.barrier.message}</p>}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Share what you observed across five access areas. The place scores update only after community verification.
+                  </p>
+                )}
               </div>
             )}
 
             {/* Step 3: Groups & Description */}
             {step === 3 && (
               <div className="space-y-8 animate-in slide-in-from-right-8 duration-300">
+                {reportType === "accessibility" ? (
+                  <>
+                    <AccessibilityChecklistForm
+                      answers={checklist}
+                      onChange={(dimension, index, value) => {
+                        const updated = {
+                          ...checklist,
+                          [dimension]: checklist[dimension].map((answer, itemIndex) =>
+                            itemIndex === index ? value : answer,
+                          ),
+                        } as ChecklistAnswers;
+                        setValue("checklist", updated, { shouldDirty: true, shouldValidate: true });
+                      }}
+                    />
+                    {errors.checklist && (
+                      <p className="text-sm font-medium text-destructive" role="alert">
+                        {errors.checklist.message || "Complete each checklist area and mark at least one check applicable."}
+                      </p>
+                    )}
+                    <div className="space-y-3">
+                      <Label htmlFor="description" className="text-base font-semibold">Notes and evidence</Label>
+                      <Textarea
+                        id="description"
+                        {...register("description")}
+                        placeholder="Add details about what you checked and when."
+                        className="min-h-[100px] rounded-xl text-base"
+                      />
+                      {errors.description && <p className="text-sm text-destructive">{errors.description.message}</p>}
+                    </div>
+                  </>
+                ) : (
+                  <>
                 <div className="space-y-4">
                   <Label className="text-base font-semibold">Who does this affect? (Select all that apply)</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -716,6 +847,8 @@ export default function ReportWizard() {
                   <p className="text-xs text-muted-foreground text-right">{watch("description")?.length || 0} chars (min 10)</p>
                   {errors.description && <p className="text-destructive text-sm font-medium flex items-center mt-1"><AlertCircle className="h-4 w-4 mr-1" /> {errors.description.message}</p>}
                 </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -753,14 +886,23 @@ export default function ReportWizard() {
                       <span className="text-muted-foreground block mb-1">Location</span>
                       <span className="font-semibold">{placeName}</span>
                     </div>
-                    <div>
-                      <span className="text-muted-foreground block mb-1">Category</span>
-                      <span className="font-semibold capitalize">{currentCategory}</span>
-                    </div>
-                    <div className="col-span-2">
-                      <span className="text-muted-foreground block mb-1">Barrier</span>
-                      <span className="font-semibold">{watch("barrier")}</span>
-                    </div>
+                    {reportType === "barrier" ? (
+                      <>
+                        <div>
+                          <span className="text-muted-foreground block mb-1">Category</span>
+                          <span className="font-semibold capitalize">{currentCategory}</span>
+                        </div>
+                        <div className="col-span-2">
+                          <span className="text-muted-foreground block mb-1">Barrier</span>
+                          <span className="font-semibold">{watch("barrier")}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="col-span-2">
+                        <span className="text-muted-foreground block mb-1">Verified reports update scores</span>
+                        <span className="font-semibold">Accessibility checklist · 5 areas</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -786,8 +928,12 @@ export default function ReportWizard() {
                   (step === 1 &&
                     (!watch("placeId") ||
                       (!!newLocation && (placeName ?? "").trim().length < 2))) ||
-                  (step === 2 && (!watch("category") || watch("barrier").length < 3)) ||
-                  (step === 3 && (watch("affectedGroups").length === 0 || watch("description").length < 10))
+                  (step === 2 && reportType === "barrier" && (!watch("category") || (watch("barrier") ?? "").trim().length < 3)) ||
+                  (step === 3 && (reportType === "barrier"
+                    ? (watch("affectedGroups").length === 0 || watch("description").trim().length < 10)
+                    : (Object.values(checklist).some((answers) => answers.some((answer) => !answer)) ||
+                      Object.values(checklist).some((answers) => answers.every((answer) => answer === "not-applicable")) ||
+                      watch("description").trim().length < 10)))
                 }
               >
                 Next Step <ArrowRight className="ml-2 h-4 w-4" />

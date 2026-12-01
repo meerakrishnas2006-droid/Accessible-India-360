@@ -5,6 +5,8 @@
  * Accessibility mapping and reporting API for Accessible India 360
  * OpenAPI spec version: 0.1.0
  */
+import type { AccessibilityReport } from './accessibilityReport';
+import type { AccessibilityReportCounts } from './accessibilityReportCounts';
 import type { Observation } from './observation';
 import type { Place } from './place';
 import type { Report } from './report';
@@ -12,6 +14,8 @@ import type { Report } from './report';
 export type PlaceDetail = Place & ({
   observations: Observation[];
   reports: Report[];
+  accessibilityReports: AccessibilityReport[];
+  accessibilityReportCounts: AccessibilityReportCounts;
   /** @nullable */
   recommendation?: string | null;
 });

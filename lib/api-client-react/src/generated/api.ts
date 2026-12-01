@@ -20,12 +20,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccessibilityReport,
+  AccessibilityReportInput,
+  AccessibilityReportVerificationInput,
   Activity,
   BadRequestResponse,
   DashboardSummary,
   GeocodingResult,
   HealthStatus,
   KnowledgeArticle,
+  ListAccessibilityReportsParams,
   ListKnowledgeBaseParams,
   ListPlacesParams,
   ListReportsParams,
@@ -603,6 +607,233 @@ export const useVerifyReport = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getVerifyReportMutationOptions(options));
+    }
+
+export const getListAccessibilityReportsUrl = (params?: ListAccessibilityReportsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/accessibility-reports?${stringifiedParams}` : `/api/accessibility-reports`
+}
+
+/**
+ * @summary List submitted accessibility checklists
+ */
+export const listAccessibilityReports = async (params?: ListAccessibilityReportsParams, options?: Parameters<typeof customFetch>[1]): Promise<AccessibilityReport[]> => {
+
+  return customFetch<AccessibilityReport[]>(getListAccessibilityReportsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAccessibilityReportsQueryKey = (params?: ListAccessibilityReportsParams,) => {
+    return [
+    `/api/accessibility-reports`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListAccessibilityReportsQueryOptions = <TData = Awaited<ReturnType<typeof listAccessibilityReports>>, TError = ErrorType<unknown>>(params?: ListAccessibilityReportsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAccessibilityReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAccessibilityReportsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAccessibilityReports>>> = ({ signal }) => listAccessibilityReports(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAccessibilityReports>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListAccessibilityReportsQueryResult = NonNullable<Awaited<ReturnType<typeof listAccessibilityReports>>>
+export type ListAccessibilityReportsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List submitted accessibility checklists
+ */
+
+export function useListAccessibilityReports<TData = Awaited<ReturnType<typeof listAccessibilityReports>>, TError = ErrorType<unknown>>(
+ params?: ListAccessibilityReportsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAccessibilityReports>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListAccessibilityReportsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateAccessibilityReportUrl = () => {
+
+
+
+
+  return `/api/accessibility-reports`
+}
+
+/**
+ * @summary Submit an accessibility checklist for a place
+ */
+export const createAccessibilityReport = async (accessibilityReportInput: AccessibilityReportInput, options?: Parameters<typeof customFetch>[1]): Promise<AccessibilityReport> => {
+
+  return customFetch<AccessibilityReport>(getCreateAccessibilityReportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(accessibilityReportInput)
+  }
+);}
+
+
+
+
+
+export const getCreateAccessibilityReportMutationOptions = <TError = ErrorType<BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAccessibilityReport>>, TError,{data: BodyType<AccessibilityReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createAccessibilityReport>>, TError,{data: BodyType<AccessibilityReportInput>}, TContext> => {
+
+const mutationKey = ['createAccessibilityReport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createAccessibilityReport>>, {data: BodyType<AccessibilityReportInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createAccessibilityReport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateAccessibilityReportMutationResult = NonNullable<Awaited<ReturnType<typeof createAccessibilityReport>>>
+    export type CreateAccessibilityReportMutationBody = BodyType<AccessibilityReportInput>
+    export type CreateAccessibilityReportMutationError = ErrorType<BadRequestResponse>
+
+    /**
+ * @summary Submit an accessibility checklist for a place
+ */
+export const useCreateAccessibilityReport = <TError = ErrorType<BadRequestResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAccessibilityReport>>, TError,{data: BodyType<AccessibilityReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createAccessibilityReport>>,
+        TError,
+        {data: BodyType<AccessibilityReportInput>},
+        TContext
+      > => {
+      return useMutation(getCreateAccessibilityReportMutationOptions(options));
+    }
+
+export const getVerifyAccessibilityReportUrl = (reportId: string,) => {
+
+
+
+
+  return `/api/accessibility-reports/${reportId}/verify`
+}
+
+/**
+ * @summary Verify or flag an accessibility checklist
+ */
+export const verifyAccessibilityReport = async (reportId: string,
+    accessibilityReportVerificationInput: AccessibilityReportVerificationInput, options?: Parameters<typeof customFetch>[1]): Promise<AccessibilityReport> => {
+
+  return customFetch<AccessibilityReport>(getVerifyAccessibilityReportUrl(reportId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(accessibilityReportVerificationInput)
+  }
+);}
+
+
+
+
+
+export const getVerifyAccessibilityReportMutationOptions = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyAccessibilityReport>>, TError,{reportId: string;data: BodyType<AccessibilityReportVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof verifyAccessibilityReport>>, TError,{reportId: string;data: BodyType<AccessibilityReportVerificationInput>}, TContext> => {
+
+const mutationKey = ['verifyAccessibilityReport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof verifyAccessibilityReport>>, {reportId: string;data: BodyType<AccessibilityReportVerificationInput>}> = (props) => {
+          const {reportId,data} = props ?? {};
+
+          return  verifyAccessibilityReport(reportId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type VerifyAccessibilityReportMutationResult = NonNullable<Awaited<ReturnType<typeof verifyAccessibilityReport>>>
+    export type VerifyAccessibilityReportMutationBody = BodyType<AccessibilityReportVerificationInput>
+    export type VerifyAccessibilityReportMutationError = ErrorType<NotFoundResponse>
+
+    /**
+ * @summary Verify or flag an accessibility checklist
+ */
+export const useVerifyAccessibilityReport = <TError = ErrorType<NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyAccessibilityReport>>, TError,{reportId: string;data: BodyType<AccessibilityReportVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof verifyAccessibilityReport>>,
+        TError,
+        {reportId: string;data: BodyType<AccessibilityReportVerificationInput>},
+        TContext
+      > => {
+      return useMutation(getVerifyAccessibilityReportMutationOptions(options));
     }
 
 export const getGetDashboardSummaryUrl = () => {

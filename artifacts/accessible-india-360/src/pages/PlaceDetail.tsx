@@ -1,5 +1,5 @@
 import { useParams, Link } from "wouter";
-import { useGetPlace } from "@workspace/api-client-react";
+import { getGetPlaceQueryKey, useGetPlace } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -17,7 +17,7 @@ export default function PlaceDetail() {
   const { data: place, isLoading, isError } = useGetPlace(id || "", {
     query: {
       enabled: !!id,
-      queryKey: ["/api/places", id]
+      queryKey: getGetPlaceQueryKey(id || ""),
     }
   });
 
@@ -128,23 +128,43 @@ export default function PlaceDetail() {
             
             <CardContent className="p-6">
               <Tabs defaultValue="scores" className="w-full">
-                <TabsList className="grid w-full grid-cols-3 mb-6 bg-muted/50 p-1 rounded-xl">
+                <TabsList className="mb-6 grid w-full grid-cols-2 bg-muted/50 p-1 rounded-xl sm:grid-cols-4">
                   <TabsTrigger value="scores" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Scores</TabsTrigger>
                   <TabsTrigger value="observations" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Features</TabsTrigger>
                   <TabsTrigger value="reports" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">
                     Reports {place.reports?.length > 0 && <span className="ml-1.5 bg-primary/20 text-primary px-1.5 rounded-full text-[10px] leading-tight flex items-center justify-center h-4">{place.reports.length}</span>}
                   </TabsTrigger>
+                  <TabsTrigger value="accessibility-reports" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">
+                    Access reports {place.accessibilityReportCounts.verified > 0 && <span className="ml-1.5 bg-primary/20 text-primary px-1.5 rounded-full text-[10px] leading-tight flex items-center justify-center h-4">{place.accessibilityReportCounts.verified}</span>}
+                  </TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="scores" className="space-y-6 focus-visible:outline-none">
                   <h3 className="text-lg font-display font-bold">Disability-Specific Access Scores</h3>
-                  <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
-                    <ScoreBar label="Mobility (Wheelchair, crutches)" score={place.scores.mobility} />
-                    <ScoreBar label="Visual (Blindness, low vision)" score={place.scores.visual} />
-                    <ScoreBar label="Hearing (Deafness, hard of hearing)" score={place.scores.hearing} />
-                    <ScoreBar label="Cognitive (Learning, neurodivergence)" score={place.scores.cognitive} />
-                    <ScoreBar label="Communication (Speech)" score={place.scores.communication} />
+                  <div className="rounded-xl bg-muted/40 p-4 text-sm">
+                    <p className="font-semibold">Verified accessibility reports: {place.accessibilityReportCounts.verified}</p>
+                    <p className="text-muted-foreground">
+                      {place.accessibilityReportCounts.submitted} awaiting verification · {place.accessibilityReportCounts.underReview} under review
+                    </p>
                   </div>
+                  {place.accessibilityReportCounts.verified > 0 || Object.values(place.scores).some((score) => score > 0) ? (
+                    <>
+                      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                        <ScoreBar label="Mobility (Wheelchair, crutches)" score={place.scores.mobility} />
+                        <ScoreBar label="Visual (Blindness, low vision)" score={place.scores.visual} />
+                        <ScoreBar label="Hearing (Deafness, hard of hearing)" score={place.scores.hearing} />
+                        <ScoreBar label="Cognitive (Learning, neurodivergence)" score={place.scores.cognitive} />
+                        <ScoreBar label="Communication (Speech)" score={place.scores.communication} />
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Scores average accessible (100), partly accessible (50), and inaccessible (0) answers from community-verified reports; not-applicable answers are excluded. Place status is Accessible only when all five scores are at least 75, Inaccessible when all are 40 or below, and Partial otherwise. This is community evidence, not official certification.
+                      </p>
+                    </>
+                  ) : (
+                    <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                      No scores yet. Submit an accessibility checklist and have it community-verified to calculate scores.
+                    </div>
+                  )}
                   
                   {place.recommendation && (
                     <div className="mt-8 bg-primary/5 border border-primary/20 rounded-2xl p-5 flex gap-4 items-start">
@@ -155,6 +175,48 @@ export default function PlaceDetail() {
                       </div>
                     </div>
                   )}
+                </TabsContent>
+
+                <TabsContent value="accessibility-reports" className="space-y-4 focus-visible:outline-none">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-lg font-display font-bold">Accessibility Reports</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {place.accessibilityReportCounts.verified} verified · {place.accessibilityReportCounts.submitted} pending
+                    </p>
+                  </div>
+                  {place.accessibilityReports.length > 0 ? (
+                    <div className="space-y-4">
+                      {place.accessibilityReports.map((report) => (
+                        <article key={report.id} className="space-y-3 rounded-xl border bg-white p-4 shadow-sm">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div>
+                              <p className="font-semibold">{report.status}</p>
+                              <p className="text-xs text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</p>
+                            </div>
+                            <Badge variant="outline">{report.verificationCount} verification{report.verificationCount === 1 ? "" : "s"}</Badge>
+                          </div>
+                          {report.photoUrls[0] && (
+                            <img src={report.photoUrls[0]} alt={`Accessibility evidence at ${report.placeName}`} className="max-h-64 w-full rounded-lg object-cover" />
+                          )}
+                          <p className="whitespace-pre-wrap text-sm text-muted-foreground">{report.description}</p>
+                          <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+                            {Object.entries(report.scores).map(([dimension, score]) => (
+                              <div key={dimension} className="rounded-md bg-muted/50 p-2">
+                                <span className="capitalize">{dimension}</span>: <strong>{score}%</strong>
+                              </div>
+                            ))}
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                      No accessibility reports yet.
+                    </div>
+                  )}
+                  <Link href={`/report?placeId=${place.id}&placeName=${encodeURIComponent(place.name)}`}>
+                    <Button variant="outline" className="w-full">Add accessibility report</Button>
+                  </Link>
                 </TabsContent>
                 
                 <TabsContent value="observations" className="focus-visible:outline-none">
