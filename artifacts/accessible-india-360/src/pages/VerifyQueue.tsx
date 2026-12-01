@@ -4,6 +4,7 @@ import {
   getListAccessibilityReportsQueryKey,
   getListPlacesQueryKey,
   getListReportsQueryKey,
+  useGetPlace,
   useListAccessibilityReports,
   useListReports,
   useVerifyAccessibilityReport,
@@ -16,10 +17,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Camera, Flag } from "lucide-react";
+import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Camera, Flag, MapPin } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { accessibilityChecklistItems } from "@/components/report/AccessibilityChecklistForm";
+
+function ReportPlaceLocation({ placeId }: { placeId: string }) {
+  const { data: place, isError } = useGetPlace(placeId);
+  const location = place
+    ? [place.locality || place.address, place.city, place.state]
+        .filter((part, index, parts) => Boolean(part) && parts.indexOf(part) === index)
+        .join(", ")
+    : "";
+
+  return (
+    <span
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground"
+      data-testid={`text-report-location-${placeId}`}
+    >
+      <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      {isError ? "Location unavailable" : location || "Loading location…"}
+    </span>
+  );
+}
 
 export default function VerifyQueue() {
   const { toast } = useToast();
@@ -142,6 +162,7 @@ export default function VerifyQueue() {
                   <div>
                     <Badge className="mb-2">Accessibility checklist</Badge>
                     <h2 className="font-display text-xl font-bold">{report.placeName}</h2>
+                    <ReportPlaceLocation placeId={report.placeId} />
                     <p className="text-sm text-muted-foreground">Submitted {new Date(report.createdAt).toLocaleDateString()}</p>
                   </div>
                   <Link href={`/places/${report.placeId}`} className="text-sm font-medium text-primary hover:underline">
@@ -229,6 +250,7 @@ export default function VerifyQueue() {
                         <Link href={`/places/${report.placeId}`} className="text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 text-sm font-medium">
                           at {report.placeName} <ArrowRight className="h-3 w-3" />
                         </Link>
+                        <ReportPlaceLocation placeId={report.placeId} />
                       </div>
                       
                       <div className="text-right shrink-0 hidden sm:block">
