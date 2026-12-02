@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/sheet";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { useHealthCheck } from "@workspace/api-client-react";
+import BrandFooter from "@/components/layout/BrandFooter";
 
 const mainNavItems = [
   { href: "/", label: "Home", icon: Home },
@@ -39,15 +39,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { isSignedIn, user } = useUser();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { data: health } = useHealthCheck();
 
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 px-2 transition-opacity hover:opacity-80">
       <div className="bg-primary text-primary-foreground p-1.5 rounded-xl">
         <HeartHandshake className="h-5 w-5" />
       </div>
-      <span className="font-display font-bold text-xl tracking-tight text-foreground">
-        Access360
+      <span className="flex flex-col leading-tight text-foreground">
+        <span className="font-display text-base font-bold tracking-tight sm:text-lg">Namaku Chalikkam</span>
+        <span className="text-[10px] text-muted-foreground">Let’s Move On</span>
       </span>
     </Link>
   );
@@ -147,26 +147,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-border/50 bg-white py-8 mt-auto">
-        <div className="container mx-auto px-4 md:px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <HeartHandshake className="h-4 w-4" />
-            <span className="text-sm font-medium">Accessible India 360</span>
-            {health && (
-              <span className="ml-2 flex items-center gap-1.5 text-xs">
-                <span className="relative flex h-2 w-2">
-                  <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75", health.status === 'ok' ? "bg-green-400" : "bg-red-400")}></span>
-                  <span className={cn("relative inline-flex rounded-full h-2 w-2", health.status === 'ok' ? "bg-green-500" : "bg-red-500")}></span>
-                </span>
-                Systems {health.status}
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-muted-foreground text-center sm:text-left">
-            Built for dignity, accessibility, and community co-creation.
-          </p>
-        </div>
-      </footer>
+      <BrandFooter />
     </div>
   );
 }

@@ -258,7 +258,7 @@ export default function ReportWizard() {
           toast({
             variant: "destructive",
             title: "Outside the supported area",
-            description: "Accessible India 360 currently accepts locations in India.",
+            description: "Namaku Chalikkam currently accepts locations in India.",
           });
           return;
         }
@@ -424,7 +424,7 @@ export default function ReportWizard() {
             <p className="text-muted-foreground text-lg max-w-md mx-auto">
               {reportType === "accessibility"
                 ? "Thank you. Your checklist is awaiting community verification; place scores update after it is verified."
-                : "Thank you for contributing to Accessible India 360. Your report has been logged and is now in the community verification queue."}
+                : "Thank you for contributing to Namaku Chalikkam. Your report has been logged and is now in the community verification queue."}
             </p>
             <div className="inline-flex items-center gap-2 bg-muted px-4 py-2 rounded-lg font-mono text-sm font-medium mt-4">
               Report ID: {submittedId?.split('-')[0].toUpperCase()}

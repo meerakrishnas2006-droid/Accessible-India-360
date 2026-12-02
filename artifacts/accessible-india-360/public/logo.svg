@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 60" width="360" height="60">
   <defs>
     <style>
-      .text { font-family: sans-serif; font-weight: 800; font-size: 24px; fill: #0f172a; }
+      .text { font-family: sans-serif; font-weight: 800; font-size: 21px; fill: #0f172a; }
       .icon { fill: #f97316; }
     </style>
   </defs>
   <circle cx="30" cy="30" r="15" class="icon" />
   <circle cx="30" cy="30" r="8" fill="#ffffff" />
   <path d="M15,30 A15,15 0 0,0 45,30 Z" fill="#0f172a" />
-  <text x="55" y="38" class="text">Access360</text>
+  <text x="55" y="34" class="text">Namaku Chalikkam</text>
+  <text x="55" y="49" style="font-family:sans-serif;font-size:10px;fill:#475569">Let’s Move On</text>
 </svg>

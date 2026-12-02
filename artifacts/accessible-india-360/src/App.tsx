@@ -8,6 +8,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { ErrorBoundary } from '@/components/error-boundary';
 
 import Shell from "@/components/layout/Shell";
+import BrandFooter from "@/components/layout/BrandFooter";
 import NotFound from '@/pages/not-found';
 import HomePage from "@/pages/Home";
 import MapPage from "@/pages/MapPage";
@@ -85,16 +86,22 @@ const clerkAppearance = {
 
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
-      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+    <div className="flex min-h-[100dvh] flex-col bg-background">
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
+      </main>
+      <BrandFooter />
     </div>
   );
 }
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4 py-12">
-      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+    <div className="flex min-h-[100dvh] flex-col bg-background">
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
+      </main>
+      <BrandFooter />
     </div>
   );
 }
@@ -139,8 +146,8 @@ function ClerkProviderWithRoutes() {
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
       localization={{
-        signIn: { start: { title: "Welcome to Access360", subtitle: "Sign in to map and report accessibility" } },
-        signUp: { start: { title: "Join Access360", subtitle: "Create an account to start contributing" } },
+        signIn: { start: { title: "Welcome to Namaku Chalikkam", subtitle: "Sign in to map and report accessibility" } },
+        signUp: { start: { title: "Join Namaku Chalikkam", subtitle: "Create an account to start contributing" } },
       }}
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}

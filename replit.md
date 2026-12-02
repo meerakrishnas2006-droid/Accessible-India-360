@@ -1,6 +1,7 @@
-# Accessible India 360
+# Namaku Chalikkam (Let’s Move On)
 
 A mobile-first civic platform for discovering, reporting, verifying, and improving accessibility in Indian public spaces.
+Tagline: **Build for Inclusion.**
 
 ## Run & Operate
 
