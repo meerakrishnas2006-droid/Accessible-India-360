@@ -21,7 +21,7 @@ export default function BrandFooter({ mobileNavSpacer = false }: { mobileNavSpac
           />
         </Link>
         <div className="text-center md:text-right">
-          <p className="text-sm font-semibold text-foreground">Namaku Chalikkam</p>
+          <p className="text-sm font-semibold text-foreground">MoveOn</p>
           <p className="text-xs text-muted-foreground">{t("Let’s Move On")} · {t("Build for Inclusion")}</p>
         </div>
       </div>

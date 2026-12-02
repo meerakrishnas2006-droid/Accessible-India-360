@@ -125,8 +125,8 @@ const translations: Record<string, string> = {
   "Cognitive (Learning, neurodivergence)": "മനസ്സിലാക്കൽ (പഠനം, ന്യൂറോഡൈവേഴ്സിറ്റി)",
   "Communication (Speech)": "ആശയവിനിമയം (സംസാരം)",
   "Notification settings": "അറിയിപ്പ് ക്രമീകരണങ്ങൾ",
-  "Choose whether Namaku Chalikkam can send notifications to this device. You can change this at any time.":
-    "ഈ ഉപകരണത്തിലേക്ക് Namaku Chalikkam അറിയിപ്പുകൾ അയയ്ക്കണോ എന്ന് തിരഞ്ഞെടുക്കുക. എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.",
+  "Choose whether MoveOn can send notifications to this device. You can change this at any time.":
+    "ഈ ഉപകരണത്തിലേക്ക് MoveOn അറിയിപ്പുകൾ അയയ്ക്കണോ എന്ന് തിരഞ്ഞെടുക്കുക. എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.",
   "Push notifications": "പുഷ് അറിയിപ്പുകൾ",
   "Notifications are optional and require your browser permission.":
     "അറിയിപ്പുകൾ ഐച്ഛികമാണ്; ബ്രൗസറിന്റെ അനുമതി ആവശ്യമാണ്.",
@@ -175,7 +175,7 @@ const translations: Record<string, string> = {
   "Notification permission was not granted": "അറിയിപ്പ് അനുമതി ലഭിച്ചില്ല",
   "You can enable notifications later in your browser settings.": "പിന്നീട് ബ്രൗസർ ക്രമീകരണങ്ങളിൽ അറിയിപ്പുകൾ അനുവദിക്കാം.",
   "Notifications enabled": "അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാക്കി",
-  "This device is now subscribed to Namaku Chalikkam notifications.": "ഈ ഉപകരണം Namaku Chalikkam അറിയിപ്പുകൾക്കായി സബ്സ്ക്രൈബ് ചെയ്തു.",
+  "This device is now subscribed to MoveOn notifications.": "ഈ ഉപകരണം MoveOn അറിയിപ്പുകൾക്കായി സബ്സ്ക്രൈബ് ചെയ്തു.",
   "Could not enable notifications": "അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാക്കാനായില്ല",
   "Notifications disabled": "അറിയിപ്പുകൾ നിർത്തി",
   "This device will no longer receive push notifications.": "ഈ ഉപകരണത്തിന് ഇനി പുഷ് അറിയിപ്പുകൾ ലഭിക്കില്ല.",
@@ -196,9 +196,9 @@ const translations: Record<string, string> = {
     "ബ്രൗസർ മെനുവിൽ നിന്ന് “Install app” അല്ലെങ്കിൽ “Add to Home Screen” തിരഞ്ഞെടുക്കുക.",
   "Safari Share → Add to Home Screen": "Safari Share → Home Screen-ലേക്ക് ചേർക്കുക",
   "Loading page…": "പേജ് ലോഡ് ചെയ്യുന്നു…",
-  "Welcome to Namaku Chalikkam": "Namaku Chalikkam-ലേക്ക് സ്വാഗതം",
+  "Welcome to MoveOn": "MoveOn-ലേക്ക് സ്വാഗതം",
   "Sign in to map and report accessibility": "പ്രവേശനക്ഷമത മാപ്പ് ചെയ്യാനും റിപ്പോർട്ട് ചെയ്യാനും പ്രവേശിക്കുക",
-  "Join Namaku Chalikkam": "Namaku Chalikkam-ൽ ചേരുക",
+  "Join MoveOn": "MoveOn-ൽ ചേരുക",
   "Create an account to start contributing": "സംഭാവന ആരംഭിക്കാൻ അക്കൗണ്ട് സൃഷ്ടിക്കുക",
   "Email address": "ഇമെയിൽ വിലാസം",
   "Enter your email address": "ഇമെയിൽ വിലാസം നൽകുക",
@@ -226,7 +226,7 @@ const translations: Record<string, string> = {
   "Location unavailable": "സ്ഥലം ലഭ്യമല്ല",
   "This browser does not support GPS location.": "ഈ ബ്രൗസർ GPS സ്ഥലം പിന്തുണയ്ക്കുന്നില്ല.",
   "Outside the supported area": "പിന്തുണയ്ക്കുന്ന മേഖലയ്ക്ക് പുറത്താണ്",
-  "Namaku Chalikkam currently accepts locations in India.": "Namaku Chalikkam ഇപ്പോൾ ഇന്ത്യയിലെ സ്ഥലങ്ങൾ മാത്രമാണ് സ്വീകരിക്കുന്നത്.",
+  "MoveOn currently accepts locations in India.": "MoveOn ഇപ്പോൾ ഇന്ത്യയിലെ സ്ഥലങ്ങൾ മാത്രമാണ് സ്വീകരിക്കുന്നത്.",
   "Could not get your location": "നിങ്ങളുടെ സ്ഥലം ലഭിച്ചില്ല",
   "Allow location access in your browser, or use the map pin instead.":
     "ബ്രൗസറിൽ സ്ഥലാനുമതി അനുവദിക്കുക, അല്ലെങ്കിൽ മാപ്പ് പിൻ ഉപയോഗിക്കുക.",
@@ -307,8 +307,8 @@ const translations: Record<string, string> = {
   "Report Submitted Successfully": "റിപ്പോർട്ട് വിജയകരമായി സമർപ്പിച്ചു",
   "Thank you. Your checklist is awaiting community verification; place scores update after it is verified.":
     "നന്ദി. ചെക്ക്ലിസ്റ്റ് സമൂഹ പരിശോധന കാത്തിരിക്കുന്നു; പരിശോധിച്ച ശേഷം സ്ഥലത്തിന്റെ സ്കോർ പുതുക്കും.",
-  "Thank you for contributing to Namaku Chalikkam. Your report has been logged and is now in the community verification queue.":
-    "Namaku Chalikkam-ലേക്ക് സംഭാവന നൽകിയതിന് നന്ദി. നിങ്ങളുടെ റിപ്പോർട്ട് സമൂഹ പരിശോധനാ പട്ടികയിൽ ചേർത്തു.",
+  "Thank you for contributing to MoveOn. Your report has been logged and is now in the community verification queue.":
+    "MoveOn-ലേക്ക് സംഭാവന നൽകിയതിന് നന്ദി. നിങ്ങളുടെ റിപ്പോർട്ട് സമൂഹ പരിശോധനാ പട്ടികയിൽ ചേർത്തു.",
   "View Place": "സ്ഥലം കാണുക",
   "Return Home": "ഹോമിലേക്ക് മടങ്ങുക",
   Mobility: "ചലനശേഷി",

@@ -53,7 +53,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <HeartHandshake className="h-5 w-5" />
       </div>
         <span className="flex flex-col leading-tight text-foreground">
-        <span className="font-display text-base font-bold tracking-tight sm:text-lg">Namaku Chalikkam</span>
+        <span className="font-display text-base font-bold tracking-tight sm:text-lg">MoveOn</span>
           <span className="text-[10px] text-muted-foreground">{t("Let’s Move On")}</span>
       </span>
     </Link>

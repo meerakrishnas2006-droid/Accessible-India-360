@@ -160,7 +160,7 @@ router.post(
               },
             },
             JSON.stringify({
-              title: "Namaku Chalikkam",
+              title: "MoveOn",
               body: "Push notifications are working on this device.",
               url: "./",
             }),

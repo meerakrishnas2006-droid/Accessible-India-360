@@ -136,7 +136,7 @@ export default function NotificationsPage() {
       setHasLocalSubscription(true);
       toast({
         title: t("Notifications enabled"),
-        description: t("This device is now subscribed to Namaku Chalikkam notifications."),
+        description: t("This device is now subscribed to MoveOn notifications."),
       });
     } catch (error) {
       if (createdHere) await browserSubscription?.unsubscribe().catch(() => false);
@@ -198,7 +198,7 @@ export default function NotificationsPage() {
       <header className="space-y-2">
         <h1 className="text-3xl font-display font-bold text-foreground">{t("Notification settings")}</h1>
         <p className="max-w-2xl text-muted-foreground">
-          {t("Choose whether Namaku Chalikkam can send notifications to this device. You can change this at any time.")}
+          {t("Choose whether MoveOn can send notifications to this device. You can change this at any time.")}
         </p>
       </header>
 

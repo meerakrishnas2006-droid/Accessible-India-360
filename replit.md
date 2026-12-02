@@ -1,4 +1,4 @@
-# Namaku Chalikkam (Let’s Move On)
+# MoveOn (formerly Namaku Chalikkam)
 
 A mobile-first civic platform for discovering, reporting, verifying, and improving accessibility in Indian public spaces.
 Tagline: **Build for Inclusion.**

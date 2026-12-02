@@ -98,7 +98,7 @@ self.addEventListener("push", (event) => {
     payload = { body: event.data?.text() ?? "" };
   }
   const notification = payload && typeof payload === "object" ? payload : {};
-  const title = typeof notification.title === "string" ? notification.title : "Namaku Chalikkam";
+  const title = typeof notification.title === "string" ? notification.title : "MoveOn";
   const body = typeof notification.body === "string" ? notification.body : "You have a new update.";
   const target = typeof notification.url === "string" ? notification.url : "./";
   event.waitUntil(self.registration.showNotification(title, {

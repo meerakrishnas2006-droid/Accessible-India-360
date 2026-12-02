@@ -169,7 +169,7 @@ function ClerkProviderWithRoutes() {
         dividerText: t("or"),
         signIn: {
           start: {
-            title: t("Welcome to Namaku Chalikkam"),
+            title: t("Welcome to MoveOn"),
             subtitle: t("Sign in to map and report accessibility"),
             actionText: t("Don’t have an account?"),
             actionLink: t("Sign up"),
@@ -183,7 +183,7 @@ function ClerkProviderWithRoutes() {
         },
         signUp: {
           start: {
-            title: t("Join Namaku Chalikkam"),
+            title: t("Join MoveOn"),
             subtitle: t("Create an account to start contributing"),
             actionText: t("Already have an account?"),
             actionLink: t("Log in"),
