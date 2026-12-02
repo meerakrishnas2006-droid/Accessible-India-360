@@ -9,6 +9,45 @@ export interface HealthStatus {
   status: string;
 }
 
+export interface PushNotificationConfig {
+  enabled: boolean;
+  /** @nullable */
+  publicKey: string | null;
+}
+
+export interface PushSubscriptionStatus {
+  subscribed: boolean;
+}
+
+export type PushSubscriptionInputKeys = {
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  p256dh: string;
+  /**
+     * @minLength 1
+     * @maxLength 256
+     */
+  auth: string;
+};
+
+export interface PushSubscriptionInput {
+  /** @maxLength 2048 */
+  endpoint: string;
+  keys: PushSubscriptionInputKeys;
+}
+
+export interface PushSubscriptionDeleteInput {
+  /** @maxLength 2048 */
+  endpoint: string;
+}
+
+export interface PushNotificationTestResult {
+  /** @minimum 0 */
+  sent: number;
+}
+
 export interface Error {
   error: string;
 }
@@ -383,6 +422,16 @@ export type BadRequestResponse = Error;
  * Resource not found
  */
 export type NotFoundResponse = Error;
+
+/**
+ * Authentication required
+ */
+export type UnauthorizedResponse = Error;
+
+/**
+ * Push notifications are not configured
+ */
+export type ServiceUnavailableResponse = Error;
 
 export type SearchParameter = string;
 

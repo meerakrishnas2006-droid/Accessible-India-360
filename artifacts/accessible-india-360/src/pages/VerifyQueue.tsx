@@ -21,6 +21,7 @@ import { CheckCircle, XCircle, AlertTriangle, ArrowRight, Camera, Flag, MapPin }
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { accessibilityChecklistItems } from "@/components/report/AccessibilityChecklistForm";
+import { useLanguage } from "@/lib/language";
 
 function ReportPlaceLocation({ placeId }: { placeId: string }) {
   const { data: place, isError } = useGetPlace(placeId);
@@ -42,6 +43,7 @@ function ReportPlaceLocation({ placeId }: { placeId: string }) {
 }
 
 export default function VerifyQueue() {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: reports, isLoading, isError } = useListReports({ status: "pending" });
@@ -123,16 +125,16 @@ export default function VerifyQueue() {
       <div className="space-y-2 text-center sm:text-left">
         <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground flex items-center justify-center sm:justify-start gap-3">
           <CheckCircle className="h-8 w-8 text-primary" />
-          Community Verification
+          {t("Community Verification")}
         </h1>
         <p className="text-muted-foreground text-lg">
-          Help maintain trust by verifying recent reports submitted by the community. Your input keeps the map accurate.
+          {t("Help maintain trust by verifying recent reports submitted by the community. Your input keeps the map accurate.")}
         </p>
       </div>
 
       {queueHasError ? (
         <div className="text-center p-8 bg-destructive/5 rounded-2xl border border-destructive/20 text-destructive font-medium">
-          Failed to load the verification queue.
+          {t("Failed to load the verification queue.")}
         </div>
       ) : queueIsLoading ? (
         <div className="space-y-4">
@@ -145,12 +147,12 @@ export default function VerifyQueue() {
           <div className="bg-primary/10 p-4 rounded-full">
             <CheckCircle className="h-10 w-10 text-primary" />
           </div>
-          <h2 className="text-2xl font-bold">You're all caught up!</h2>
+          <h2 className="text-2xl font-bold">{t("You're all caught up!")}</h2>
           <p className="text-muted-foreground max-w-md">
-            There are no pending reports to verify right now. Check back later or explore the map to submit your own reports.
+            {t("There are no pending reports to verify right now. Check back later or explore the map to submit your own reports.")}
           </p>
           <Link href="/map">
-            <Button className="mt-4 rounded-xl px-6">Explore Map</Button>
+            <Button className="mt-4 rounded-xl px-6">{t("Explore Map")}</Button>
           </Link>
         </div>
       ) : (
@@ -178,11 +180,11 @@ export default function VerifyQueue() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {accessibilityChecklistItems.map((section) => (
                     <section key={section.key} className="rounded-xl border p-3">
-                      <h3 className="mb-2 text-sm font-semibold">{section.label} · {report.scores[section.key]}%</h3>
+                    <h3 className="mb-2 text-sm font-semibold">{t(section.label)} · {report.scores[section.key]}%</h3>
                       <ul className="space-y-1.5 text-xs text-muted-foreground">
                         {section.items.map((item, index) => (
                           <li key={item}>
-                            {item} — {report.checklist[section.key][index].replaceAll("-", " ")}
+                            {t(item)} — {t(report.checklist[section.key][index].replaceAll("-", " "))}
                           </li>
                         ))}
                       </ul>
@@ -198,7 +200,7 @@ export default function VerifyQueue() {
                   onClick={() => handleAccessibilityVerify(report, "needs-review")}
                 >
                   <AlertTriangle className="mr-1.5 h-4 w-4" />
-                  Needs review
+                  {t("Needs review")}
                 </Button>
                 <Button
                   className="w-full bg-green-700 text-white hover:bg-green-800 sm:w-auto"
@@ -206,7 +208,7 @@ export default function VerifyQueue() {
                   onClick={() => handleAccessibilityVerify(report, "confirm-accessibility")}
                 >
                   <CheckCircle className="mr-1.5 h-4 w-4" />
-                  Confirm checklist
+                  {t("Confirm checklist")}
                 </Button>
               </CardFooter>
             </Card>

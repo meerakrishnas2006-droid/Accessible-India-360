@@ -17,6 +17,75 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary Get push notification availability
+ */
+export const GetPushNotificationConfigResponse = zod.object({
+  "enabled": zod.boolean(),
+  "publicKey": zod.string().nullable()
+})
+
+
+/**
+ * @summary Check the signed-in user's push subscription
+ */
+export const GetMyPushSubscriptionResponse = zod.object({
+  "subscribed": zod.boolean()
+})
+
+
+/**
+ * @summary Save a push subscription for the signed-in user
+ */
+export const savePushSubscriptionBodyEndpointMax = 2048;
+
+export const savePushSubscriptionBodyKeysP256dhMax = 256;
+
+export const savePushSubscriptionBodyKeysAuthMax = 256;
+
+
+
+export const SavePushSubscriptionBody = zod.object({
+  "endpoint": zod.string().url().max(savePushSubscriptionBodyEndpointMax),
+  "keys": zod.object({
+  "p256dh": zod.string().min(1).max(savePushSubscriptionBodyKeysP256dhMax),
+  "auth": zod.string().min(1).max(savePushSubscriptionBodyKeysAuthMax)
+})
+})
+
+export const SavePushSubscriptionResponse = zod.object({
+  "subscribed": zod.boolean()
+})
+
+
+/**
+ * @summary Remove a push subscription owned by the signed-in user
+ */
+export const deletePushSubscriptionBodyEndpointMax = 2048;
+
+
+
+export const DeletePushSubscriptionBody = zod.object({
+  "endpoint": zod.string().url().max(deletePushSubscriptionBodyEndpointMax)
+})
+
+export const DeletePushSubscriptionResponse = zod.object({
+  "subscribed": zod.boolean()
+})
+
+
+/**
+ * @summary Send a test notification to the signed-in user's devices
+ */
+export const sendPushNotificationTestResponseSentMin = 0;
+
+
+
+export const SendPushNotificationTestResponse = zod.object({
+  "sent": zod.number().int().min(sendPushNotificationTestResponseSentMin)
+})
+
+
+/**
  * @summary Search mapped places
  */
 export const ListPlacesQueryParams = zod.object({

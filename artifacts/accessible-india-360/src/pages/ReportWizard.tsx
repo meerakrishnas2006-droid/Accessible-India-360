@@ -38,6 +38,7 @@ import {
   AccessibilityChecklistForm,
   type ChecklistAnswers,
 } from "@/components/report/AccessibilityChecklistForm";
+import { useLanguage } from "@/lib/language";
 
 const checklistAnswerSchema = z.enum([
   "",
@@ -90,6 +91,7 @@ const formSchema = z.object({
 type FormData = z.infer<typeof formSchema>;
 
 export default function ReportWizard() {
+  const { t } = useLanguage();
   const [, setLocation] = useLocation();
   const searchStr = useSearch();
   const searchParams = new URLSearchParams(searchStr);
@@ -238,8 +240,8 @@ export default function ReportWizard() {
     if (!navigator.geolocation) {
       toast({
         variant: "destructive",
-        title: "Location unavailable",
-        description: "This browser does not support GPS location.",
+        title: t("Location unavailable"),
+        description: t("This browser does not support GPS location."),
       });
       return;
     }
@@ -257,8 +259,8 @@ export default function ReportWizard() {
         ) {
           toast({
             variant: "destructive",
-            title: "Outside the supported area",
-            description: "Namaku Chalikkam currently accepts locations in India.",
+            title: t("Outside the supported area"),
+            description: t("Namaku Chalikkam currently accepts locations in India."),
           });
           return;
         }
@@ -268,11 +270,11 @@ export default function ReportWizard() {
       (error) =>
         toast({
           variant: "destructive",
-          title: "Could not get your location",
+          title: t("Could not get your location"),
           description:
             error.code === error.PERMISSION_DENIED
-              ? "Allow location access in your browser, or use the map pin instead."
-              : "Try again or use the map pin instead.",
+              ? t("Allow location access in your browser, or use the map pin instead.")
+              : t("Try again or use the map pin instead."),
         }),
       { enableHighAccuracy: true, timeout: 12_000, maximumAge: 30_000 },
     );
@@ -287,8 +289,8 @@ export default function ReportWizard() {
     ) {
       toast({
         variant: "destructive",
-        title: "Choose a location in India",
-        description: "This reporting map is currently limited to India.",
+        title: t("Choose a location in India"),
+        description: t("This reporting map is currently limited to India."),
       });
       return;
     }
@@ -419,23 +421,23 @@ export default function ReportWizard() {
           </div>
           <CardContent className="pt-10 pb-8 px-6 space-y-4">
             <h2 className="text-3xl font-display font-bold">
-              {reportType === "accessibility" ? "Accessibility Report Submitted" : "Report Submitted Successfully"}
+              {reportType === "accessibility" ? t("Accessibility Report Submitted") : t("Report Submitted Successfully")}
             </h2>
             <p className="text-muted-foreground text-lg max-w-md mx-auto">
               {reportType === "accessibility"
-                ? "Thank you. Your checklist is awaiting community verification; place scores update after it is verified."
-                : "Thank you for contributing to Namaku Chalikkam. Your report has been logged and is now in the community verification queue."}
+                ? t("Thank you. Your checklist is awaiting community verification; place scores update after it is verified.")
+                : t("Thank you for contributing to Namaku Chalikkam. Your report has been logged and is now in the community verification queue.")}
             </p>
             <div className="inline-flex items-center gap-2 bg-muted px-4 py-2 rounded-lg font-mono text-sm font-medium mt-4">
-              Report ID: {submittedId?.split('-')[0].toUpperCase()}
+              {t("Report ID")}: {submittedId?.split('-')[0].toUpperCase()}
             </div>
           </CardContent>
           <CardFooter className="bg-muted/30 p-6 flex justify-center gap-4 border-t border-border">
             <Link href={`/places/${watch("placeId")}`}>
-              <Button variant="outline" className="rounded-xl">View Place</Button>
+              <Button variant="outline" className="rounded-xl">{t("View Place")}</Button>
             </Link>
             <Link href="/">
-              <Button className="rounded-xl bg-primary text-primary-foreground">Return Home</Button>
+              <Button className="rounded-xl bg-primary text-primary-foreground">{t("Return Home")}</Button>
             </Link>
           </CardFooter>
         </Card>
@@ -453,12 +455,12 @@ export default function ReportWizard() {
       />
       <div className="mb-8">
         <h1 className="text-3xl font-display font-bold text-foreground">
-          {reportType === "accessibility" ? "Report Accessibility Features" : "Report an Accessibility Barrier"}
+          {reportType === "accessibility" ? t("Report Accessibility Features") : t("Report an Accessibility Barrier")}
         </h1>
         <p className="text-muted-foreground mt-2">
           {reportType === "accessibility"
-            ? "Record what is accessible, partly accessible, or not accessible at this place."
-            : "Help document infrastructure issues so they can be addressed."}
+            ? t("Record what is accessible, partly accessible, or not accessible at this place.")
+            : t("Help document infrastructure issues so they can be addressed.")}
         </p>
         
         {/* Progress steps */}
@@ -481,10 +483,10 @@ export default function ReportWizard() {
           ))}
         </div>
         <div className="flex justify-between mt-2 text-xs font-semibold text-muted-foreground px-1 uppercase tracking-wider">
-          <span>Location</span>
-          <span>Report type</span>
-          <span>{reportType === "accessibility" ? "Checklist" : "Details"}</span>
-          <span>Photo</span>
+          <span>{t("Location")}</span>
+          <span>{t("Report type")}</span>
+          <span>{reportType === "accessibility" ? t("Checklist") : t("Details")}</span>
+          <span>{t("Photo")}</span>
         </div>
       </div>
 
@@ -494,10 +496,10 @@ export default function ReportWizard() {
         <Card className="rounded-3xl border-border shadow-md overflow-hidden">
           <CardHeader className="bg-muted/30 border-b border-border pb-6">
             <CardTitle className="font-display text-2xl">
-              {step === 1 && "Where is the barrier located?"}
-              {step === 2 && "What would you like to report?"}
-              {step === 3 && (reportType === "accessibility" ? "Accessibility checklist" : "Who is affected & details")}
-              {step === 4 && "Evidence & Final Review"}
+              {step === 1 && t("Where is the barrier located?")}
+              {step === 2 && t("What would you like to report?")}
+              {step === 3 && (reportType === "accessibility" ? t("Accessibility checklist") : t("Who is affected & details"))}
+              {step === 4 && t("Evidence & Final Review")}
             </CardTitle>
           </CardHeader>
 
@@ -506,12 +508,12 @@ export default function ReportWizard() {
             {step === 1 && (
               <div className="space-y-6 animate-in slide-in-from-right-8 duration-300">
                 <div className="space-y-3">
-                  <Label htmlFor="search" className="text-base font-semibold">Search for the place or address</Label>
+                  <Label htmlFor="search" className="text-base font-semibold">{t("Search for the place or address")}</Label>
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                     <Input 
                       id="search"
-                      placeholder="e.g. Central Station, Metro Mall..." 
+                      placeholder={t("e.g. Central Station, Metro Mall...")}
                       className="pl-10 h-14 rounded-xl text-base shadow-xs"
                       value={searchTerm}
                        onChange={(e) => {
@@ -535,9 +537,9 @@ export default function ReportWizard() {
                         onClick={() => setExternalSearchTerm(searchTerm.trim())}
                       >
                         {geocoding ? (
-                          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Searching OpenStreetMap</>
+                          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t("Searching OpenStreetMap")}</>
                         ) : (
-                          <><Search className="mr-2 h-4 w-4" /> Search OpenStreetMap</>
+                          <><Search className="mr-2 h-4 w-4" /> {t("Search OpenStreetMap")}</>
                         )}
                       </Button>
                     </div>
@@ -550,7 +552,7 @@ export default function ReportWizard() {
                       onClick={useCurrentLocation}
                     >
                       <LocateFixed className="mr-2 h-4 w-4" />
-                      Use My Current Location
+                      {t("Use My Current Location")}
                     </Button>
                     <Button
                       type="button"
@@ -559,7 +561,7 @@ export default function ReportWizard() {
                       onClick={() => setPinpointOpen(true)}
                     >
                       <MapPin className="mr-2 h-4 w-4" />
-                      Pinpoint on Map
+                      {t("Pinpoint on Map")}
                     </Button>
                   </div>
                 </div>
@@ -574,9 +576,9 @@ export default function ReportWizard() {
                     externalResults.length === 0 &&
                     externalSearchTerm === searchTerm.trim() ? (
                     <div className="text-center p-6 bg-muted/30 rounded-xl border border-dashed">
-                      <p className="font-medium text-foreground">No matching places found</p>
+                      <p className="font-medium text-foreground">{t("No matching places found")}</p>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        Use GPS or place a pin to report an unmarked location.
+                        {t("Use GPS or place a pin to report an unmarked location.")}
                       </p>
                       {geocodingError && (
                         <p className="mt-2 text-xs text-destructive">
@@ -586,19 +588,19 @@ export default function ReportWizard() {
                     </div>
                   ) : searchTerm.trim().length <= 2 ? (
                     <div className="text-center p-8 text-muted-foreground border border-transparent">
-                      Search known places or type 4 characters to search OpenStreetMap.
+                      {t("Search known places or type 4 characters to search OpenStreetMap.")}
                     </div>
                   ) : searchTerm.trim().length > 3 &&
                     (searchResults?.length ?? 0) === 0 &&
                     externalSearchTerm !== searchTerm.trim() ? (
                     <div className="text-center p-6 text-muted-foreground">
-                      No known places match yet. Search OpenStreetMap or use GPS or a map pin.
+                      {t("No known places match yet. Search OpenStreetMap or use GPS or a map pin.")}
                     </div>
                   ) : null}
 
                   {(searchResults?.length ?? 0) > 0 && (
                     <div className="grid gap-3">
-                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Known places</Label>
+                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t("Known places")}</Label>
                       {searchResults?.map((place) => (
                         <button
                           type="button"
@@ -624,7 +626,7 @@ export default function ReportWizard() {
 
                   {externalResults.length > 0 && (
                     <div className="grid gap-3">
-                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">OpenStreetMap results</Label>
+                      <Label className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t("OpenStreetMap results")}</Label>
                       {externalResults.map((result) => (
                         <button
                           type="button"
@@ -652,7 +654,7 @@ export default function ReportWizard() {
                   {newLocation && (
                     <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
                       <Label htmlFor="new-place-name" className="font-semibold">
-                        Name this place
+                        {t("Name this place")}
                       </Label>
                       <Input
                         id="new-place-name"
@@ -663,7 +665,7 @@ export default function ReportWizard() {
                             current ? { ...current, name: event.target.value } : current,
                           );
                         }}
-                        placeholder='Enter a place name, e.g. "Central Station"'
+                        placeholder={t('Enter a place name, e.g. "Central Station"')}
                         maxLength={160}
                         className="h-12 rounded-xl bg-white"
                       />
@@ -673,7 +675,7 @@ export default function ReportWizard() {
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        {reverseLoading ? "Looking up the nearby address…" : newLocation.address}
+                        {reverseLoading ? t("Looking up the nearby address…") : newLocation.address}
                       </p>
                     </div>
                   )}
@@ -690,10 +692,10 @@ export default function ReportWizard() {
                     <MapPin className="h-4 w-4" />
                   </div>
                   <div>
-                    <div className="text-xs font-semibold text-primary uppercase tracking-wider">Selected Location</div>
+                    <div className="text-xs font-semibold text-primary uppercase tracking-wider">{t("Selected Location")}</div>
                     <div className="font-bold text-foreground">{placeName}</div>
                   </div>
-                  <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setStep(1)}>Change</Button>
+                  <Button type="button" variant="ghost" size="sm" className="ml-auto" onClick={() => setStep(1)}>{t("Change")}</Button>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -704,7 +706,7 @@ export default function ReportWizard() {
                     className="h-auto min-h-16 justify-start whitespace-normal text-left"
                     onClick={() => setValue("reportType", "barrier", { shouldDirty: true, shouldValidate: true })}
                   >
-                    Report a barrier
+                    {t("Report a barrier")}
                   </Button>
                   <Button
                     type="button"
@@ -713,14 +715,14 @@ export default function ReportWizard() {
                     className="h-auto min-h-16 justify-start whitespace-normal text-left"
                     onClick={() => setValue("reportType", "accessibility", { shouldDirty: true, shouldValidate: true })}
                   >
-                    Report accessibility features
+                    {t("Report accessibility features")}
                   </Button>
                 </div>
 
                 {reportType === "barrier" ? (
                   <>
                     <div className="space-y-4">
-                      <Label className="text-base font-semibold">Category of Infrastructure</Label>
+                      <Label className="text-base font-semibold">{t("Category of Infrastructure")}</Label>
                       <Controller
                         control={control}
                         name="category"
@@ -744,7 +746,7 @@ export default function ReportWizard() {
                                   htmlFor={cat.id}
                                   className="flex cursor-pointer items-center justify-between rounded-xl border-2 border-muted bg-white p-4 transition-all hover:bg-muted/50 peer-data-[state=checked]:border-primary peer-data-[state=checked]:bg-primary/5"
                                 >
-                                  <span className="font-medium text-foreground">{cat.label}</span>
+                              <span className="font-medium text-foreground">{t(cat.label)}</span>
                                 </Label>
                               </div>
                             ))}
@@ -754,11 +756,11 @@ export default function ReportWizard() {
                       {errors.category && <p className="mt-1 flex items-center text-sm font-medium text-destructive"><AlertCircle className="mr-1 h-4 w-4" /> {errors.category.message}</p>}
                     </div>
                     <div className="space-y-3">
-                      <Label htmlFor="barrier" className="text-base font-semibold">Brief Title for the Barrier</Label>
+                      <Label htmlFor="barrier" className="text-base font-semibold">{t("Brief Title for the Barrier")}</Label>
                       <Input
                         id="barrier"
                         {...register("barrier")}
-                        placeholder="e.g. No ramp at main entrance, Broken elevator..."
+                        placeholder={t("e.g. No ramp at main entrance, Broken elevator...")}
                         className="h-12 rounded-xl text-base shadow-xs"
                       />
                       {errors.barrier && <p className="mt-1 flex items-center text-sm font-medium text-destructive"><AlertCircle className="mr-1 h-4 w-4" /> {errors.barrier.message}</p>}
@@ -766,7 +768,7 @@ export default function ReportWizard() {
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Share what you observed across five access areas. The place scores update only after community verification.
+                    {t("Share what you observed across five access areas. The place scores update only after community verification.")}
                   </p>
                 )}
               </div>
@@ -791,15 +793,15 @@ export default function ReportWizard() {
                     />
                     {errors.checklist && (
                       <p className="text-sm font-medium text-destructive" role="alert">
-                        {errors.checklist.message || "Complete each checklist area and mark at least one check applicable."}
+                        {t(errors.checklist.message || "Complete each checklist area and mark at least one check applicable.")}
                       </p>
                     )}
                     <div className="space-y-3">
-                      <Label htmlFor="description" className="text-base font-semibold">Notes and evidence</Label>
+                      <Label htmlFor="description" className="text-base font-semibold">{t("Notes and evidence")}</Label>
                       <Textarea
                         id="description"
                         {...register("description")}
-                        placeholder="Add details about what you checked and when."
+                        placeholder={t("Add details about what you checked and when.")}
                         className="min-h-[100px] rounded-xl text-base"
                       />
                       {errors.description && <p className="text-sm text-destructive">{errors.description.message}</p>}
@@ -808,7 +810,7 @@ export default function ReportWizard() {
                 ) : (
                   <>
                 <div className="space-y-4">
-                  <Label className="text-base font-semibold">Who does this affect? (Select all that apply)</Label>
+                  <Label className="text-base font-semibold">{t("Who does this affect? (Select all that apply)")}</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {disabilityGroups.map((group) => (
                       <div key={group} className="flex flex-row items-start space-x-3 space-y-0 p-3 rounded-lg border bg-white hover:bg-muted/50 cursor-pointer">
@@ -826,7 +828,7 @@ export default function ReportWizard() {
                           className="mt-0.5"
                         />
                         <div className="space-y-1 leading-none">
-                          <Label htmlFor={`group-${group}`} className="font-medium text-sm cursor-pointer">{group}</Label>
+                          <Label htmlFor={`group-${group}`} className="font-medium text-sm cursor-pointer">{t(group)}</Label>
                         </div>
                       </div>
                     ))}
@@ -836,12 +838,12 @@ export default function ReportWizard() {
 
                 <div className="space-y-3">
                   <Label htmlFor="description" className="text-base font-semibold flex justify-between">
-                    Detailed Description
+                    {t("Detailed Description")}
                   </Label>
                   <Textarea 
                     id="description"
                     {...register("description")}
-                    placeholder="Provide specific details. E.g. 'The ramp is too steep (approx 30 degrees) and lacks handrails. Wheelchair users cannot use it independently.'" 
+                    placeholder={t("Provide specific details. E.g. 'The ramp is too steep (approx 30 degrees) and lacks handrails. Wheelchair users cannot use it independently.'")}
                     className="min-h-[120px] rounded-xl text-base shadow-xs resize-none"
                   />
                   <p className="text-xs text-muted-foreground text-right">{watch("description")?.length || 0} chars (min 10)</p>
@@ -856,15 +858,15 @@ export default function ReportWizard() {
             {step === 4 && (
               <div className="space-y-8 animate-in slide-in-from-right-8 duration-300">
                 <div className="space-y-4">
-                  <Label className="text-base font-semibold">Photographic Evidence (Highly Recommended)</Label>
-                  <p className="text-sm text-muted-foreground mb-4">Photos help verifiers understand the exact issue and severity.</p>
+                  <Label className="text-base font-semibold">{t("Photographic Evidence (Highly Recommended)")}</Label>
+                  <p className="text-sm text-muted-foreground mb-4">{t("Photos help verifiers understand the exact issue and severity.")}</p>
                   
                   <div className="flex items-center justify-center w-full">
                     <label htmlFor="dropzone-file" className="flex flex-col items-center justify-center w-full h-48 border-2 border-border border-dashed rounded-2xl cursor-pointer bg-muted/30 hover:bg-muted/60 transition-colors">
                       <div className="flex flex-col items-center justify-center pt-5 pb-6">
                         <Camera className="w-10 h-10 mb-3 text-muted-foreground" />
                         <p className="mb-2 text-sm text-foreground font-medium">
-                          {photoFile?.[0] ? (photoFile[0] as File).name : <span className="font-semibold text-primary">Click to upload image</span>}
+                          {photoFile?.[0] ? (photoFile[0] as File).name : <span className="font-semibold text-primary">{t("Click to upload image")}</span>}
                         </p>
                         <p className="text-xs text-muted-foreground">PNG, JPG up to 10MB</p>
                       </div>
@@ -880,27 +882,27 @@ export default function ReportWizard() {
                 </div>
 
                 <div className="bg-muted p-5 rounded-2xl border border-border space-y-4 mt-6">
-                  <h3 className="font-bold text-lg border-b pb-2">Report Summary</h3>
+                  <h3 className="font-bold text-lg border-b pb-2">{t("Report Summary")}</h3>
                   <div className="grid grid-cols-2 gap-4 text-sm">
                     <div>
-                      <span className="text-muted-foreground block mb-1">Location</span>
+                      <span className="text-muted-foreground block mb-1">{t("Location")}</span>
                       <span className="font-semibold">{placeName}</span>
                     </div>
                     {reportType === "barrier" ? (
                       <>
                         <div>
-                          <span className="text-muted-foreground block mb-1">Category</span>
+                          <span className="text-muted-foreground block mb-1">{t("Category")}</span>
                           <span className="font-semibold capitalize">{currentCategory}</span>
                         </div>
                         <div className="col-span-2">
-                          <span className="text-muted-foreground block mb-1">Barrier</span>
+                          <span className="text-muted-foreground block mb-1">{t("Barrier")}</span>
                           <span className="font-semibold">{watch("barrier")}</span>
                         </div>
                       </>
                     ) : (
                       <div className="col-span-2">
-                        <span className="text-muted-foreground block mb-1">Verified reports update scores</span>
-                        <span className="font-semibold">Accessibility checklist · 5 areas</span>
+                        <span className="text-muted-foreground block mb-1">{t("Verified reports update scores")}</span>
+                        <span className="font-semibold">{t("Accessibility checklist · 5 areas")}</span>
                       </div>
                     )}
                   </div>
@@ -912,7 +914,7 @@ export default function ReportWizard() {
           <CardFooter className="p-6 bg-muted/10 border-t border-border flex justify-between items-center">
             {step > 1 ? (
               <Button type="button" variant="outline" onClick={handleBack} disabled={isSubmitting || uploading} className="rounded-xl px-6 h-12">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Back
+                <ArrowLeft className="mr-2 h-4 w-4" /> {t("Back")}
               </Button>
             ) : (
               <div /> // Empty div for spacing
@@ -936,7 +938,7 @@ export default function ReportWizard() {
                       watch("description").trim().length < 10)))
                 }
               >
-                Next Step <ArrowRight className="ml-2 h-4 w-4" />
+                {t("Next Step")} <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             ) : (
               <Button 
@@ -951,9 +953,9 @@ export default function ReportWizard() {
                 disabled={!isValid || isSubmitting || uploading}
               >
                 {(isSubmitting || uploading) ? (
-                  <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Submitting...</>
+                  <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> {t("Submitting...")}</>
                 ) : (
-                  <><CheckCircle className="mr-2 h-5 w-5" /> Submit Report</>
+                  <><CheckCircle className="mr-2 h-5 w-5" /> {t("Submit Report")}</>
                 )}
               </Button>
             )}

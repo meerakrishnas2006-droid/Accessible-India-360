@@ -10,8 +10,10 @@ import {
   ArrowLeft, MapPin, CheckCircle, AlertTriangle, 
   Flag, Activity, ShieldCheck, Camera, Info, ThumbsUp
 } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 
 export default function PlaceDetail() {
+  const { t } = useLanguage();
   const { id } = useParams();
   
   const { data: place, isLoading, isError } = useGetPlace(id || "", {
@@ -25,10 +27,10 @@ export default function PlaceDetail() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4">
         <AlertTriangle className="h-12 w-12 text-destructive" />
-        <h2 className="text-2xl font-bold">Place not found</h2>
-        <p className="text-muted-foreground">The location you're looking for doesn't exist or there was an error.</p>
+        <h2 className="text-2xl font-bold">{t("Place not found")}</h2>
+        <p className="text-muted-foreground">{t("The location you're looking for doesn't exist or there was an error.")}</p>
         <Link href="/map">
-          <Button variant="outline" className="mt-4">Return to Map</Button>
+          <Button variant="outline" className="mt-4">{t("Return to Map")}</Button>
         </Link>
       </div>
     );
@@ -78,7 +80,7 @@ export default function PlaceDetail() {
       <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-end">
         <div className="space-y-3">
           <Link href="/map" className="inline-flex items-center text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to Map
+            <ArrowLeft className="mr-2 h-4 w-4" /> {t("Back to Map")}
           </Link>
           <div>
             <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground leading-tight tracking-tight">
@@ -95,7 +97,7 @@ export default function PlaceDetail() {
         <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
           <Link href={`/report?placeId=${place.id}&placeName=${encodeURIComponent(place.name)}`} className="w-full sm:w-auto">
             <Button className="w-full sm:w-auto rounded-xl gap-2 font-semibold">
-              <Flag className="h-4 w-4" /> Report Issue
+              <Flag className="h-4 w-4" /> {t("Report Issue")}
             </Button>
           </Link>
         </div>
@@ -108,20 +110,20 @@ export default function PlaceDetail() {
           <Card className="rounded-3xl border-border shadow-sm overflow-hidden">
             <div className="bg-muted p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-border gap-4">
               <div className="space-y-1">
-                <div className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Overall Status</div>
+                <div className="text-sm font-medium text-muted-foreground uppercase tracking-wider">{t("Overall Status")}</div>
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className={`text-sm px-3 py-1 rounded-lg uppercase tracking-widest font-bold ${getStatusColor(place.status)}`}>
-                    {place.status}
+                    {t(place.status)}
                   </Badge>
                   {place.verificationLabel === "Verified" && (
                     <Badge variant="secondary" className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200">
-                      <ShieldCheck className="h-3 w-3 mr-1" /> Community Verified
+                      <ShieldCheck className="h-3 w-3 mr-1" /> {t("Community Verified")}
                     </Badge>
                   )}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-sm font-medium text-muted-foreground">Last verified</div>
+                <div className="text-sm font-medium text-muted-foreground">{t("Last verified")}</div>
                 <div className="font-semibold">{new Date(place.lastVerified).toLocaleDateString()}</div>
               </div>
             </div>
@@ -129,32 +131,32 @@ export default function PlaceDetail() {
             <CardContent className="p-6">
               <Tabs defaultValue="scores" className="w-full">
                 <TabsList className="mb-6 grid w-full grid-cols-2 bg-muted/50 p-1 rounded-xl sm:grid-cols-4">
-                  <TabsTrigger value="scores" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Scores</TabsTrigger>
-                  <TabsTrigger value="observations" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">Features</TabsTrigger>
+                  <TabsTrigger value="scores" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">{t("Scores")}</TabsTrigger>
+                  <TabsTrigger value="observations" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">{t("Features")}</TabsTrigger>
                   <TabsTrigger value="reports" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">
-                    Reports {place.reports?.length > 0 && <span className="ml-1.5 bg-primary/20 text-primary px-1.5 rounded-full text-[10px] leading-tight flex items-center justify-center h-4">{place.reports.length}</span>}
+                    {t("Reports")} {place.reports?.length > 0 && <span className="ml-1.5 bg-primary/20 text-primary px-1.5 rounded-full text-[10px] leading-tight flex items-center justify-center h-4">{place.reports.length}</span>}
                   </TabsTrigger>
                   <TabsTrigger value="accessibility-reports" className="rounded-lg data-[state=active]:bg-white data-[state=active]:shadow-sm">
-                    Access reports {place.accessibilityReportCounts.verified > 0 && <span className="ml-1.5 bg-primary/20 text-primary px-1.5 rounded-full text-[10px] leading-tight flex items-center justify-center h-4">{place.accessibilityReportCounts.verified}</span>}
+                    {t("Access reports")} {place.accessibilityReportCounts.verified > 0 && <span className="ml-1.5 bg-primary/20 text-primary px-1.5 rounded-full text-[10px] leading-tight flex items-center justify-center h-4">{place.accessibilityReportCounts.verified}</span>}
                   </TabsTrigger>
                 </TabsList>
                 
                 <TabsContent value="scores" className="space-y-6 focus-visible:outline-none">
-                  <h3 className="text-lg font-display font-bold">Disability-Specific Access Scores</h3>
+                  <h3 className="text-lg font-display font-bold">{t("Disability-Specific Access Scores")}</h3>
                   <div className="rounded-xl bg-muted/40 p-4 text-sm">
-                    <p className="font-semibold">Verified accessibility reports: {place.accessibilityReportCounts.verified}</p>
+                    <p className="font-semibold">{t("Verified accessibility reports:")} {place.accessibilityReportCounts.verified}</p>
                     <p className="text-muted-foreground">
-                      {place.accessibilityReportCounts.submitted} awaiting verification · {place.accessibilityReportCounts.underReview} under review
+                      {place.accessibilityReportCounts.submitted} {t("awaiting verification")} · {place.accessibilityReportCounts.underReview} {t("under review")}
                     </p>
                   </div>
                   {place.accessibilityReportCounts.verified > 0 || Object.values(place.scores).some((score) => score > 0) ? (
                     <>
                       <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                        <ScoreBar label="Mobility (Wheelchair, crutches)" score={place.scores.mobility} />
-                        <ScoreBar label="Visual (Blindness, low vision)" score={place.scores.visual} />
-                        <ScoreBar label="Hearing (Deafness, hard of hearing)" score={place.scores.hearing} />
-                        <ScoreBar label="Cognitive (Learning, neurodivergence)" score={place.scores.cognitive} />
-                        <ScoreBar label="Communication (Speech)" score={place.scores.communication} />
+                        <ScoreBar label={t("Mobility (Wheelchair, crutches)")} score={place.scores.mobility} />
+                        <ScoreBar label={t("Visual (Blindness, low vision)")} score={place.scores.visual} />
+                        <ScoreBar label={t("Hearing (Deafness, hard of hearing)")} score={place.scores.hearing} />
+                        <ScoreBar label={t("Cognitive (Learning, neurodivergence)")} score={place.scores.cognitive} />
+                        <ScoreBar label={t("Communication (Speech)")} score={place.scores.communication} />
                       </div>
                       <p className="text-xs text-muted-foreground">
                         Scores average accessible (100), partly accessible (50), and inaccessible (0) answers from community-verified reports; not-applicable answers are excluded. Place status is Accessible only when all five scores are at least 75, Inaccessible when all are 40 or below, and Partial otherwise. This is community evidence, not official certification.
@@ -162,7 +164,7 @@ export default function PlaceDetail() {
                     </>
                   ) : (
                     <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                      No scores yet. Submit an accessibility checklist and have it community-verified to calculate scores.
+                      {t("No scores yet. Submit an accessibility checklist and have it community-verified to calculate scores.")}
                     </div>
                   )}
                   
@@ -170,7 +172,7 @@ export default function PlaceDetail() {
                     <div className="mt-8 bg-primary/5 border border-primary/20 rounded-2xl p-5 flex gap-4 items-start">
                       <ThumbsUp className="h-6 w-6 text-primary shrink-0 mt-0.5" />
                       <div>
-                        <h4 className="font-bold text-foreground mb-1">AI Recommendation</h4>
+                        <h4 className="font-bold text-foreground mb-1">{t("AI Recommendation")}</h4>
                         <p className="text-muted-foreground text-sm leading-relaxed">{place.recommendation}</p>
                       </div>
                     </div>
@@ -179,9 +181,9 @@ export default function PlaceDetail() {
 
                 <TabsContent value="accessibility-reports" className="space-y-4 focus-visible:outline-none">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-lg font-display font-bold">Accessibility Reports</h3>
+                    <h3 className="text-lg font-display font-bold">{t("Accessibility Reports")}</h3>
                     <p className="text-sm text-muted-foreground">
-                      {place.accessibilityReportCounts.verified} verified · {place.accessibilityReportCounts.submitted} pending
+                      {place.accessibilityReportCounts.verified} {t("Verified")} · {place.accessibilityReportCounts.submitted} {t("Pending")}
                     </p>
                   </div>
                   {place.accessibilityReports.length > 0 ? (
@@ -190,7 +192,7 @@ export default function PlaceDetail() {
                         <article key={report.id} className="space-y-3 rounded-xl border bg-white p-4 shadow-sm">
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                              <p className="font-semibold">{report.status}</p>
+                              <p className="font-semibold">{t(report.status)}</p>
                               <p className="text-xs text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</p>
                             </div>
                             <Badge variant="outline">{report.verificationCount} verification{report.verificationCount === 1 ? "" : "s"}</Badge>
@@ -202,7 +204,7 @@ export default function PlaceDetail() {
                           <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                             {Object.entries(report.scores).map(([dimension, score]) => (
                               <div key={dimension} className="rounded-md bg-muted/50 p-2">
-                                <span className="capitalize">{dimension}</span>: <strong>{score}%</strong>
+                                <span className="capitalize">{t(dimension)}</span>: <strong>{score}%</strong>
                               </div>
                             ))}
                           </div>
@@ -211,16 +213,16 @@ export default function PlaceDetail() {
                     </div>
                   ) : (
                     <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                      No accessibility reports yet.
+                      {t("No accessibility reports yet.")}
                     </div>
                   )}
                   <Link href={`/report?placeId=${place.id}&placeName=${encodeURIComponent(place.name)}`}>
-                    <Button variant="outline" className="w-full">Add accessibility report</Button>
+                    <Button variant="outline" className="w-full">{t("Add accessibility report")}</Button>
                   </Link>
                 </TabsContent>
                 
                 <TabsContent value="observations" className="focus-visible:outline-none">
-                  <h3 className="text-lg font-display font-bold mb-4">Accessibility Features & Observations</h3>
+                  <h3 className="text-lg font-display font-bold mb-4">{t("Accessibility Features & Observations")}</h3>
                   {place.observations && place.observations.length > 0 ? (
                     <div className="grid gap-4 sm:grid-cols-2">
                       {place.observations.map((obs, i) => (
@@ -237,16 +239,16 @@ export default function PlaceDetail() {
                     </div>
                   ) : (
                     <div className="text-center p-8 border border-dashed rounded-2xl text-muted-foreground bg-muted/20">
-                      No specific features recorded yet.
+                      {t("No specific features recorded yet.")}
                     </div>
                   )}
                 </TabsContent>
 
                 <TabsContent value="reports" className="focus-visible:outline-none space-y-4">
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-lg font-display font-bold">Community Reports</h3>
+                    <h3 className="text-lg font-display font-bold">{t("Community Reports")}</h3>
                     <Link href={`/report?placeId=${place.id}&placeName=${encodeURIComponent(place.name)}`}>
-                      <Button variant="outline" size="sm" className="h-8">Add Report</Button>
+                      <Button variant="outline" size="sm" className="h-8">{t("Add Report")}</Button>
                     </Link>
                   </div>
                   
@@ -257,14 +259,14 @@ export default function PlaceDetail() {
                           <div className="flex justify-between items-start">
                             <div className="font-semibold text-base">{report.barrier}</div>
                             <Badge variant="outline" className={`shrink-0 ml-4 ${report.status === 'resolved' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-orange-50 text-orange-700 border-orange-200'}`}>
-                              {report.status}
+                              {t(report.status)}
                             </Badge>
                           </div>
                           <p className="text-sm text-muted-foreground leading-relaxed">{report.description}</p>
                           <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
                             {report.affectedGroups.map(group => (
                               <span key={group} className="text-[10px] font-semibold uppercase tracking-wider bg-secondary/10 text-secondary px-2 py-1 rounded">
-                                {group}
+                                {t(group)}
                               </span>
                             ))}
                           </div>
@@ -274,7 +276,7 @@ export default function PlaceDetail() {
                   ) : (
                     <div className="text-center p-8 border border-dashed rounded-2xl text-muted-foreground bg-muted/20 flex flex-col items-center gap-2">
                       <CheckCircle className="h-8 w-8 text-muted-foreground/40" />
-                      <p>No active barriers reported for this location.</p>
+                      <p>{t("No active barriers reported for this location.")}</p>
                     </div>
                   )}
                 </TabsContent>
@@ -288,13 +290,13 @@ export default function PlaceDetail() {
           <Card className="rounded-2xl border-border shadow-sm">
             <CardHeader className="bg-muted/30 pb-4 border-b border-border">
               <CardTitle className="font-display text-lg flex items-center gap-2">
-                <Info className="h-5 w-5 text-primary" /> At a Glance
+                <Info className="h-5 w-5 text-primary" /> {t("At a Glance")}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-5 space-y-4">
               {place.features && place.features.length > 0 && (
                 <div>
-                  <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wider">Known Features</h4>
+                  <h4 className="text-sm font-semibold text-foreground mb-3 uppercase tracking-wider">{t("Known Features")}</h4>
                   <ul className="space-y-2.5">
                     {place.features.map(f => (
                       <li key={f} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -309,10 +311,10 @@ export default function PlaceDetail() {
           </Card>
 
           <div className="bg-primary/10 rounded-2xl p-5 border border-primary/20 text-center space-y-3">
-            <h3 className="font-bold text-foreground">Is this information outdated?</h3>
-            <p className="text-sm text-muted-foreground">As a community platform, we rely on users to keep data accurate.</p>
+            <h3 className="font-bold text-foreground">{t("Is this information outdated?")}</h3>
+            <p className="text-sm text-muted-foreground">{t("As a community platform, we rely on users to keep data accurate.")}</p>
             <Link href={`/report?placeId=${place.id}&placeName=${encodeURIComponent(place.name)}`}>
-              <Button variant="outline" className="w-full mt-2 border-primary/30 hover:bg-primary/20 bg-white">Suggest an Edit</Button>
+              <Button variant="outline" className="w-full mt-2 border-primary/30 hover:bg-primary/20 bg-white">{t("Suggest an Edit")}</Button>
             </Link>
           </div>
         </div>

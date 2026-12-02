@@ -37,10 +37,17 @@ import type {
   Place,
   PlaceDetail,
   PlaceInput,
+  PushNotificationConfig,
+  PushNotificationTestResult,
+  PushSubscriptionDeleteInput,
+  PushSubscriptionInput,
+  PushSubscriptionStatus,
   Report,
   ReportInput,
   ReverseGeocodeParams,
   SearchGeocodingParams,
+  ServiceUnavailableResponse,
+  UnauthorizedResponse,
   UploadInput,
   UploadResponse,
   VerificationInput
@@ -149,6 +156,373 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+
+export const getGetPushNotificationConfigUrl = () => {
+
+
+
+
+  return `/api/notifications/push/config`
+}
+
+/**
+ * @summary Get push notification availability
+ */
+export const getPushNotificationConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<PushNotificationConfig> => {
+
+  return customFetch<PushNotificationConfig>(getGetPushNotificationConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPushNotificationConfigQueryKey = () => {
+    return [
+    `/api/notifications/push/config`
+    ] as const;
+    }
+
+
+export const getGetPushNotificationConfigQueryOptions = <TData = Awaited<ReturnType<typeof getPushNotificationConfig>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPushNotificationConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPushNotificationConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPushNotificationConfig>>> = ({ signal }) => getPushNotificationConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPushNotificationConfig>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetPushNotificationConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getPushNotificationConfig>>>
+export type GetPushNotificationConfigQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get push notification availability
+ */
+
+export function useGetPushNotificationConfig<TData = Awaited<ReturnType<typeof getPushNotificationConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPushNotificationConfig>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetPushNotificationConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMyPushSubscriptionUrl = () => {
+
+
+
+
+  return `/api/notifications/push/subscriptions/me`
+}
+
+/**
+ * @summary Check the signed-in user's push subscription
+ */
+export const getMyPushSubscription = async ( options?: Parameters<typeof customFetch>[1]): Promise<PushSubscriptionStatus> => {
+
+  return customFetch<PushSubscriptionStatus>(getGetMyPushSubscriptionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyPushSubscriptionQueryKey = () => {
+    return [
+    `/api/notifications/push/subscriptions/me`
+    ] as const;
+    }
+
+
+export const getGetMyPushSubscriptionQueryOptions = <TData = Awaited<ReturnType<typeof getMyPushSubscription>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyPushSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyPushSubscriptionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyPushSubscription>>> = ({ signal }) => getMyPushSubscription({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyPushSubscription>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyPushSubscriptionQueryResult = NonNullable<Awaited<ReturnType<typeof getMyPushSubscription>>>
+export type GetMyPushSubscriptionQueryError = ErrorType<UnauthorizedResponse>
+
+
+/**
+ * @summary Check the signed-in user's push subscription
+ */
+
+export function useGetMyPushSubscription<TData = Awaited<ReturnType<typeof getMyPushSubscription>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyPushSubscription>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyPushSubscriptionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSavePushSubscriptionUrl = () => {
+
+
+
+
+  return `/api/notifications/push/subscriptions`
+}
+
+/**
+ * @summary Save a push subscription for the signed-in user
+ */
+export const savePushSubscription = async (pushSubscriptionInput: PushSubscriptionInput, options?: Parameters<typeof customFetch>[1]): Promise<PushSubscriptionStatus> => {
+
+  return customFetch<PushSubscriptionStatus>(getSavePushSubscriptionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(pushSubscriptionInput)
+  }
+);}
+
+
+
+
+
+export const getSavePushSubscriptionMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ServiceUnavailableResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePushSubscription>>, TError,{data: BodyType<PushSubscriptionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof savePushSubscription>>, TError,{data: BodyType<PushSubscriptionInput>}, TContext> => {
+
+const mutationKey = ['savePushSubscription'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof savePushSubscription>>, {data: BodyType<PushSubscriptionInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  savePushSubscription(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SavePushSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof savePushSubscription>>>
+    export type SavePushSubscriptionMutationBody = BodyType<PushSubscriptionInput>
+    export type SavePushSubscriptionMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | ServiceUnavailableResponse>
+
+    /**
+ * @summary Save a push subscription for the signed-in user
+ */
+export const useSavePushSubscription = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ServiceUnavailableResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof savePushSubscription>>, TError,{data: BodyType<PushSubscriptionInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof savePushSubscription>>,
+        TError,
+        {data: BodyType<PushSubscriptionInput>},
+        TContext
+      > => {
+      return useMutation(getSavePushSubscriptionMutationOptions(options));
+    }
+
+export const getDeletePushSubscriptionUrl = () => {
+
+
+
+
+  return `/api/notifications/push/subscriptions`
+}
+
+/**
+ * @summary Remove a push subscription owned by the signed-in user
+ */
+export const deletePushSubscription = async (pushSubscriptionDeleteInput: PushSubscriptionDeleteInput, options?: Parameters<typeof customFetch>[1]): Promise<PushSubscriptionStatus> => {
+
+  return customFetch<PushSubscriptionStatus>(getDeletePushSubscriptionUrl(),
+  {
+    ...options,
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(pushSubscriptionDeleteInput)
+  }
+);}
+
+
+
+
+
+export const getDeletePushSubscriptionMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePushSubscription>>, TError,{data: BodyType<PushSubscriptionDeleteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deletePushSubscription>>, TError,{data: BodyType<PushSubscriptionDeleteInput>}, TContext> => {
+
+const mutationKey = ['deletePushSubscription'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deletePushSubscription>>, {data: BodyType<PushSubscriptionDeleteInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  deletePushSubscription(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeletePushSubscriptionMutationResult = NonNullable<Awaited<ReturnType<typeof deletePushSubscription>>>
+    export type DeletePushSubscriptionMutationBody = BodyType<PushSubscriptionDeleteInput>
+    export type DeletePushSubscriptionMutationError = ErrorType<UnauthorizedResponse>
+
+    /**
+ * @summary Remove a push subscription owned by the signed-in user
+ */
+export const useDeletePushSubscription = <TError = ErrorType<UnauthorizedResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deletePushSubscription>>, TError,{data: BodyType<PushSubscriptionDeleteInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deletePushSubscription>>,
+        TError,
+        {data: BodyType<PushSubscriptionDeleteInput>},
+        TContext
+      > => {
+      return useMutation(getDeletePushSubscriptionMutationOptions(options));
+    }
+
+export const getSendPushNotificationTestUrl = () => {
+
+
+
+
+  return `/api/notifications/push/test`
+}
+
+/**
+ * @summary Send a test notification to the signed-in user's devices
+ */
+export const sendPushNotificationTest = async ( options?: Parameters<typeof customFetch>[1]): Promise<PushNotificationTestResult> => {
+
+  return customFetch<PushNotificationTestResult>(getSendPushNotificationTestUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getSendPushNotificationTestMutationOptions = <TError = ErrorType<UnauthorizedResponse | ServiceUnavailableResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendPushNotificationTest>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendPushNotificationTest>>, TError,void, TContext> => {
+
+const mutationKey = ['sendPushNotificationTest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendPushNotificationTest>>, void> = () => {
+
+
+          return  sendPushNotificationTest(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendPushNotificationTestMutationResult = NonNullable<Awaited<ReturnType<typeof sendPushNotificationTest>>>
+
+    export type SendPushNotificationTestMutationError = ErrorType<UnauthorizedResponse | ServiceUnavailableResponse>
+
+    /**
+ * @summary Send a test notification to the signed-in user's devices
+ */
+export const useSendPushNotificationTest = <TError = ErrorType<UnauthorizedResponse | ServiceUnavailableResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendPushNotificationTest>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendPushNotificationTest>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getSendPushNotificationTestMutationOptions(options));
+    }
 
 export const getListPlacesUrl = (params?: ListPlacesParams,) => {
   const normalizedParams = new URLSearchParams();

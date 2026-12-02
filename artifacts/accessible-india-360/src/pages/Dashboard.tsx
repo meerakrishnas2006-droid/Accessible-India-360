@@ -13,9 +13,11 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
+import { useLanguage } from "@/lib/language";
 
 export default function Dashboard() {
   const { data: summary, isLoading, isError } = useGetDashboardSummary();
+  const { t } = useLanguage();
 
   if (isLoading) {
     return (
@@ -38,23 +40,23 @@ export default function Dashboard() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center space-y-4">
         <AlertCircle className="h-12 w-12 text-destructive" />
-        <h2 className="text-2xl font-bold">Failed to load dashboard</h2>
-        <p className="text-muted-foreground">Please try again later.</p>
+        <h2 className="text-2xl font-bold">{t("Failed to load dashboard")}</h2>
+        <p className="text-muted-foreground">{t("Please try again later.")}</p>
       </div>
     );
   }
 
   const statCards = [
     {
-      title: "Total Places Mapped",
+      title: t("Total Places Mapped"),
       value: summary.totalPlaces,
-      description: "Across all wards",
+      description: t("Across all wards"),
       icon: MapPin,
       color: "text-primary",
       bg: "bg-primary/10",
     },
     {
-      title: "Fully Accessible",
+      title: t("Fully Accessible"),
       value: summary.accessiblePlaces,
       description: `${Math.round((summary.accessiblePlaces / Math.max(summary.totalPlaces, 1)) * 100)}% of total`,
       icon: CheckCircle,
@@ -62,17 +64,17 @@ export default function Dashboard() {
       bg: "bg-green-600/10",
     },
     {
-      title: "Unresolved Barriers",
+      title: t("Unresolved Barriers"),
       value: summary.unresolvedBarriers,
-      description: "Needs attention",
+      description: t("Needs attention"),
       icon: Flag,
       color: "text-destructive",
       bg: "bg-destructive/10",
     },
     {
-      title: "Active Contributors",
+      title: t("Active Contributors"),
       value: summary.activeContributors,
-      description: "In the last 30 days",
+      description: t("In the last 30 days"),
       icon: Activity,
       color: "text-blue-600",
       bg: "bg-blue-600/10",
@@ -82,8 +84,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="space-y-1">
-        <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">Civic Dashboard</h1>
-        <p className="text-muted-foreground text-lg">Real-time overview of accessibility infrastructure in your city.</p>
+        <h1 className="text-3xl sm:text-4xl font-display font-bold text-foreground">{t("Civic Dashboard")}</h1>
+        <p className="text-muted-foreground text-lg">{t("Real-time overview of accessibility infrastructure in your city.")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -110,8 +112,8 @@ export default function Dashboard() {
       <div className="grid gap-6 md:grid-cols-7">
         <Card className="rounded-2xl border-border shadow-sm md:col-span-4">
           <CardHeader>
-            <CardTitle className="font-display text-xl">Accessibility by Ward</CardTitle>
-            <CardDescription>Average accessibility score per district</CardDescription>
+            <CardTitle className="font-display text-xl">{t("Accessibility by Ward")}</CardTitle>
+            <CardDescription>{t("Average accessibility score per district")}</CardDescription>
           </CardHeader>
           <CardContent className="px-2 sm:px-6">
             <div className="h-[350px] w-full">
@@ -151,8 +153,8 @@ export default function Dashboard() {
 
         <Card className="rounded-2xl border-border shadow-sm md:col-span-3">
           <CardHeader>
-            <CardTitle className="font-display text-xl">Top Wards (Places Mapped)</CardTitle>
-            <CardDescription>Wards with the most active contributors</CardDescription>
+            <CardTitle className="font-display text-xl">{t("Top Wards (Places Mapped)")}</CardTitle>
+            <CardDescription>{t("Wards with the most active contributors")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-6">
@@ -160,10 +162,10 @@ export default function Dashboard() {
                 <div key={ward.name} className="flex items-center">
                   <div className="flex-1 space-y-1">
                     <p className="text-sm font-medium leading-none">{ward.name}</p>
-                    <p className="text-sm text-muted-foreground">{ward.places} places mapped</p>
+                    <p className="text-sm text-muted-foreground">{ward.places} {t("places mapped")}</p>
                   </div>
                   <div className="font-display font-bold text-foreground">
-                    {ward.score}% score
+                    {ward.score}% {t("score")}
                   </div>
                 </div>
               ))}

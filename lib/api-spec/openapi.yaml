@@ -14,6 +14,7 @@ tags:
   - name: dashboard
   - name: knowledge
   - name: storage
+  - name: notifications
 paths:
   /healthz:
     get:
@@ -27,6 +28,91 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /notifications/push/config:
+    get:
+      operationId: getPushNotificationConfig
+      tags: [notifications]
+      summary: Get push notification availability
+      responses:
+        "200":
+          description: Push notification configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushNotificationConfig"
+  /notifications/push/subscriptions/me:
+    get:
+      operationId: getMyPushSubscription
+      tags: [notifications]
+      summary: Check the signed-in user's push subscription
+      responses:
+        "200":
+          description: Subscription status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushSubscriptionStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /notifications/push/subscriptions:
+    post:
+      operationId: savePushSubscription
+      tags: [notifications]
+      summary: Save a push subscription for the signed-in user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushSubscriptionInput"
+      responses:
+        "200":
+          description: Subscription saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushSubscriptionStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
+    delete:
+      operationId: deletePushSubscription
+      tags: [notifications]
+      summary: Remove a push subscription owned by the signed-in user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushSubscriptionDeleteInput"
+      responses:
+        "200":
+          description: Subscription removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushSubscriptionStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /notifications/push/test:
+    post:
+      operationId: sendPushNotificationTest
+      tags: [notifications]
+      summary: Send a test notification to the signed-in user's devices
+      responses:
+        "200":
+          description: Test notifications sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PushNotificationTestResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailable"
   /places:
     get:
       operationId: listPlaces
@@ -371,6 +457,18 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    ServiceUnavailable:
+      description: Push notifications are not configured
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
   schemas:
     HealthStatus:
       type: object
@@ -378,6 +476,38 @@ components:
       properties:
         status:
           type: string
+    PushNotificationConfig:
+      type: object
+      required: [enabled, publicKey]
+      properties:
+        enabled: { type: boolean }
+        publicKey: { type: ["string", "null"] }
+    PushSubscriptionStatus:
+      type: object
+      required: [subscribed]
+      properties:
+        subscribed: { type: boolean }
+    PushSubscriptionInput:
+      type: object
+      required: [endpoint, keys]
+      properties:
+        endpoint: { type: string, format: uri, maxLength: 2048 }
+        keys:
+          type: object
+          required: [p256dh, auth]
+          properties:
+            p256dh: { type: string, minLength: 1, maxLength: 256 }
+            auth: { type: string, minLength: 1, maxLength: 256 }
+    PushSubscriptionDeleteInput:
+      type: object
+      required: [endpoint]
+      properties:
+        endpoint: { type: string, format: uri, maxLength: 2048 }
+    PushNotificationTestResult:
+      type: object
+      required: [sent]
+      properties:
+        sent: { type: integer, minimum: 0 }
     Error:
       type: object
       required: [error]

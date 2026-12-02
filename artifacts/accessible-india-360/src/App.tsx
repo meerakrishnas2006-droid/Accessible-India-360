@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { Switch, Route, useLocation, Router as WouterRouter, Redirect } from 'wouter';
@@ -9,14 +9,20 @@ import { ErrorBoundary } from '@/components/error-boundary';
 
 import Shell from "@/components/layout/Shell";
 import BrandFooter from "@/components/layout/BrandFooter";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
+import LanguageToggle from "@/components/pwa/LanguageToggle";
 import NotFound from '@/pages/not-found';
 import HomePage from "@/pages/Home";
-import MapPage from "@/pages/MapPage";
-import PlaceDetail from "@/pages/PlaceDetail";
-import ReportWizard from "@/pages/ReportWizard";
-import VerifyQueue from "@/pages/VerifyQueue";
-import Dashboard from "@/pages/Dashboard";
-import KnowledgeBase from "@/pages/KnowledgeBase";
+import { useLanguage } from "@/lib/language";
+
+const MapPage = lazy(() => import("@/pages/MapPage"));
+const PlaceDetail = lazy(() => import("@/pages/PlaceDetail"));
+const ReportWizard = lazy(() => import("@/pages/ReportWizard"));
+const VerifyQueue = lazy(() => import("@/pages/VerifyQueue"));
+const Dashboard = lazy(() => import("@/pages/Dashboard"));
+const KnowledgeBase = lazy(() => import("@/pages/KnowledgeBase"));
+const NotificationsPage = lazy(() => import("@/pages/Notifications"));
+import { LanguageProvider } from "@/lib/language";
 
 const clerkPubKey = publishableKeyFromHost(
   window.location.hostname,
@@ -44,7 +50,7 @@ const clerkAppearance = {
     logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
   },
   variables: {
-    colorPrimary: "hsl(28 90% 55%)",
+    colorPrimary: "hsl(28 90% 36%)",
     colorForeground: "hsl(220 25% 10%)",
     colorMutedForeground: "hsl(220 15% 45%)",
     colorDanger: "hsl(0 75% 50%)",
@@ -87,6 +93,10 @@ const clerkAppearance = {
 function SignInPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background">
+      <div className="flex justify-end gap-1 px-4 pt-[env(safe-area-inset-top)]">
+        <LanguageToggle />
+        <InstallAppButton />
+      </div>
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
       </main>
@@ -98,6 +108,10 @@ function SignInPage() {
 function SignUpPage() {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-background">
+      <div className="flex justify-end gap-1 px-4 pt-[env(safe-area-inset-top)]">
+        <LanguageToggle />
+        <InstallAppButton />
+      </div>
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
       </main>
@@ -137,6 +151,7 @@ function RoutedErrorBoundary({ children }: { children: React.ReactNode }) {
 
 function ClerkProviderWithRoutes() {
   const [, setLocation] = useLocation();
+  const { t, language } = useLanguage();
 
   return (
     <ClerkProvider
@@ -146,8 +161,34 @@ function ClerkProviderWithRoutes() {
       signInUrl={`${basePath}/sign-in`}
       signUpUrl={`${basePath}/sign-up`}
       localization={{
-        signIn: { start: { title: "Welcome to Namaku Chalikkam", subtitle: "Sign in to map and report accessibility" } },
-        signUp: { start: { title: "Join Namaku Chalikkam", subtitle: "Create an account to start contributing" } },
+        locale: language === "ml" ? "ml-IN" : "en-US",
+        formFieldLabel__emailAddress: t("Email address"),
+        formFieldInputPlaceholder__emailAddress: t("Enter your email address"),
+        formButtonPrimary: t("Continue"),
+        socialButtonsBlockButton: t("Continue with {{provider}}"),
+        dividerText: t("or"),
+        signIn: {
+          start: {
+            title: t("Welcome to Namaku Chalikkam"),
+            subtitle: t("Sign in to map and report accessibility"),
+            actionText: t("Don’t have an account?"),
+            actionLink: t("Sign up"),
+          },
+          emailCode: {
+            title: t("Check your email"),
+            subtitle: t("Enter the verification code sent to your email."),
+            formTitle: t("Verification code"),
+            resendButton: t("Resend code"),
+          },
+        },
+        signUp: {
+          start: {
+            title: t("Join Namaku Chalikkam"),
+            subtitle: t("Create an account to start contributing"),
+            actionText: t("Already have an account?"),
+            actionLink: t("Log in"),
+          },
+        },
       }}
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
@@ -156,25 +197,34 @@ function ClerkProviderWithRoutes() {
         <ClerkQueryClientCacheInvalidator />
         <TooltipProvider>
           <RoutedErrorBoundary>
-            <Switch>
-              <Route path="/sign-in/*?" component={SignInPage} />
-              <Route path="/sign-up/*?" component={SignUpPage} />
-              
-              <Route path="*">
-                <Shell>
-                  <Switch>
-                    <Route path="/" component={HomePage} />
-                    <Route path="/map" component={MapPage} />
-                    <Route path="/places/:id" component={PlaceDetail} />
-                    <Route path="/report" component={ReportWizard} />
-                    <Route path="/verify" component={VerifyQueue} />
-                    <Route path="/dashboard" component={Dashboard} />
-                    <Route path="/knowledge" component={KnowledgeBase} />
-                    <Route component={NotFound} />
-                  </Switch>
-                </Shell>
-              </Route>
-            </Switch>
+            <Suspense
+              fallback={
+                <div className="flex min-h-[35vh] items-center justify-center text-sm text-muted-foreground" role="status" aria-live="polite">
+                  {t("Loading page…")}
+                </div>
+              }
+            >
+              <Switch>
+                <Route path="/sign-in/*?" component={SignInPage} />
+                <Route path="/sign-up/*?" component={SignUpPage} />
+
+                <Route path="*">
+                  <Shell>
+                    <Switch>
+                      <Route path="/" component={HomePage} />
+                      <Route path="/map" component={MapPage} />
+                      <Route path="/places/:id" component={PlaceDetail} />
+                      <Route path="/report" component={ReportWizard} />
+                      <Route path="/verify" component={VerifyQueue} />
+                      <Route path="/dashboard" component={Dashboard} />
+                      <Route path="/knowledge" component={KnowledgeBase} />
+                      <Route path="/notifications" component={NotificationsPage} />
+                      <Route component={NotFound} />
+                    </Switch>
+                  </Shell>
+                </Route>
+              </Switch>
+            </Suspense>
           </RoutedErrorBoundary>
           <Toaster />
         </TooltipProvider>
@@ -185,9 +235,11 @@ function ClerkProviderWithRoutes() {
 
 function App() {
   return (
-    <WouterRouter base={basePath}>
-      <ClerkProviderWithRoutes />
-    </WouterRouter>
+    <LanguageProvider>
+      <WouterRouter base={basePath}>
+        <ClerkProviderWithRoutes />
+      </WouterRouter>
+    </LanguageProvider>
   );
 }
 

@@ -1,17 +1,14 @@
 import { Link, useLocation } from "wouter";
 import { UserButton, useUser, SignOutButton } from "@clerk/react";
 import { 
-  Map as MapIcon, 
   Home, 
   BarChart, 
   BookOpen, 
+  Bell,
   Flag, 
   CheckCircle,
   Menu,
-  LogOut,
   MapPin,
-  Building,
-  Activity,
   HeartHandshake
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -25,6 +22,10 @@ import {
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import BrandFooter from "@/components/layout/BrandFooter";
+import OfflineNotice from "@/components/pwa/OfflineNotice";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
+import LanguageToggle from "@/components/pwa/LanguageToggle";
+import { useLanguage } from "@/lib/language";
 
 const mainNavItems = [
   { href: "/", label: "Home", icon: Home },
@@ -33,21 +34,27 @@ const mainNavItems = [
   { href: "/verify", label: "Verify", icon: CheckCircle },
   { href: "/dashboard", label: "Dashboard", icon: BarChart },
   { href: "/knowledge", label: "Knowledge", icon: BookOpen },
+  { href: "/notifications", label: "Notifications", icon: Bell },
 ];
+const mobileLabels: Record<string, string> = {
+  "Map & Places": "Map",
+  "Report Barrier": "Report",
+};
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { isSignedIn, user } = useUser();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { t } = useLanguage();
 
   const Logo = () => (
     <Link href="/" className="flex items-center gap-2 px-2 transition-opacity hover:opacity-80">
       <div className="bg-primary text-primary-foreground p-1.5 rounded-xl">
         <HeartHandshake className="h-5 w-5" />
       </div>
-      <span className="flex flex-col leading-tight text-foreground">
+        <span className="flex flex-col leading-tight text-foreground">
         <span className="font-display text-base font-bold tracking-tight sm:text-lg">Namaku Chalikkam</span>
-        <span className="text-[10px] text-muted-foreground">Let’s Move On</span>
+          <span className="text-[10px] text-muted-foreground">{t("Let’s Move On")}</span>
       </span>
     </Link>
   );
@@ -71,8 +78,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             )}
             onClick={() => mobile && setMobileMenuOpen(false)}
           >
-            <item.icon className={cn("h-5 w-5", isActive ? "text-secondary-foreground" : "text-muted-foreground")} />
-            {item.label}
+            <item.icon aria-hidden="true" className={cn("h-5 w-5", isActive ? "text-secondary-foreground" : "text-muted-foreground")} />
+            {t(item.label)}
           </Link>
         );
       })}
@@ -81,7 +88,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans">
-      <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header
+        className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+        style={{ paddingTop: "env(safe-area-inset-top)" }}
+      >
         <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-6">
             <div className="md:hidden mr-2">
@@ -89,7 +99,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 <SheetTrigger asChild>
                   <Button variant="ghost" size="icon" className="md:hidden">
                     <Menu className="h-6 w-6" />
-                    <span className="sr-only">Toggle menu</span>
+                    <span className="sr-only">{t("Toggle menu")}</span>
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-[300px] sm:w-[340px]">
@@ -114,7 +124,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <LanguageToggle />
+            <InstallAppButton />
             {isSignedIn ? (
               <UserButton 
                 appearance={{
@@ -129,13 +141,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                   href="/sign-in"
                   className={cn(buttonVariants({ variant: "ghost" }), "hidden sm:flex")}
                 >
-                  Log in
+                  {t("Log in")}
                 </Link>
                 <Link
                   href="/sign-up"
                   className={cn(buttonVariants(), "rounded-xl shadow-xs")}
                 >
-                  Join
+                  {t("Join")}
                 </Link>
               </div>
             )}
@@ -143,11 +155,38 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-7xl">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-24 pt-6 sm:px-6 sm:py-8 md:pb-8">
+        <OfflineNotice />
         {children}
       </main>
 
-      <BrandFooter />
+      <BrandFooter mobileNavSpacer />
+
+      <nav
+        aria-label={t("Primary mobile navigation")}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-2 pt-2 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur md:hidden"
+        style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.5rem)" }}
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
+          {mainNavItems.slice(0, 4).map((item) => {
+            const isActive = location === item.href || (item.href !== "/" && location.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  isActive ? "bg-secondary text-secondary-foreground ring-1 ring-inset ring-secondary-foreground/25" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                <item.icon className="h-5 w-5" aria-hidden="true" />
+                <span className="max-w-full truncate">{t(mobileLabels[item.label] ?? item.label)}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

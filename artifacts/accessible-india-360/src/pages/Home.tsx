@@ -3,10 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, MapPin, Flag, CheckCircle, Activity, Heart } from "lucide-react";
 import { useGetDashboardSummary, useGetRecentActivity } from "@workspace/api-client-react";
+import { useLanguage } from "@/lib/language";
 
 export default function HomePage() {
   const { data: summary } = useGetDashboardSummary();
   const { data: activity } = useGetRecentActivity();
+  const { t } = useLanguage();
 
   return (
     <div className="space-y-12 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
@@ -18,26 +20,27 @@ export default function HomePage() {
         <div className="relative z-10 max-w-3xl space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm border border-white/20 mb-4">
             <Heart className="h-4 w-4 text-primary" fill="currentColor" />
-            Community-driven mapping
+            {t("Community-driven mapping")}
           </div>
           
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold tracking-tight text-white leading-tight">
-            Map accessibility with <span className="text-primary">dignity & clarity</span>.
+            {t("Map accessibility with")}{" "}
+            <span className="text-primary">{t("dignity & clarity")}</span>.
           </h1>
           
           <p className="text-lg sm:text-xl text-secondary-foreground/80 max-w-2xl mx-auto leading-relaxed">
-            A participatory platform where disabled individuals are co-creators. Report barriers, verify accessibility, and explore inclusive spaces in your city.
+            {t("A participatory platform where disabled individuals are co-creators. Report barriers, verify accessibility, and explore inclusive spaces in your city.")}
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
             <Link href="/map" className="w-full sm:w-auto">
               <Button size="lg" className="w-full sm:w-auto rounded-full h-14 px-8 text-base bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
-                Explore the Map
+                {t("Explore the Map")}
               </Button>
             </Link>
             <Link href="/report" className="w-full sm:w-auto">
               <Button size="lg" variant="outline" className="w-full sm:w-auto rounded-full h-14 px-8 text-base bg-transparent border-white/30 text-white hover:bg-white/10 hover:text-white">
-                Report a Barrier
+                {t("Report a Barrier")}
               </Button>
             </Link>
           </div>
@@ -47,10 +50,10 @@ export default function HomePage() {
       {/* Stats Summary */}
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: "Places Mapped", value: summary?.totalPlaces || "-", icon: MapPin },
-          { label: "Accessible", value: summary?.accessiblePlaces || "-", icon: CheckCircle, color: "text-green-600" },
-          { label: "Resolved Barriers", value: summary?.resolvedBarriers || "-", icon: Flag, color: "text-primary" },
-          { label: "Active Contributors", value: summary?.activeContributors || "-", icon: Activity, color: "text-blue-600" },
+          { label: t("Places Mapped"), value: summary?.totalPlaces || "-", icon: MapPin },
+          { label: t("Accessible"), value: summary?.accessiblePlaces || "-", icon: CheckCircle, color: "text-green-600" },
+          { label: t("Resolved Barriers"), value: summary?.resolvedBarriers || "-", icon: Flag, color: "text-primary" },
+          { label: t("Active Contributors"), value: summary?.activeContributors || "-", icon: Activity, color: "text-blue-600" },
         ].map((stat, i) => (
           <Card key={i} className="border-none shadow-sm bg-white rounded-2xl overflow-hidden hover-elevate transition-all">
             <CardContent className="p-6 flex flex-col items-center text-center space-y-2">
@@ -67,10 +70,10 @@ export default function HomePage() {
       {/* Recent Activity */}
       <section className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-display font-bold text-foreground">Recent Civic Activity</h2>
+          <h2 className="text-2xl font-display font-bold text-foreground">{t("Recent Civic Activity")}</h2>
           <Link href="/dashboard">
             <Button variant="ghost" className="text-primary hover:text-primary/80 gap-1 font-semibold">
-              View Dashboard <ArrowRight className="h-4 w-4" />
+              {t("View Dashboard")} <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>
         </div>

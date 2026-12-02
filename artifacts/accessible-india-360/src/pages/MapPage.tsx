@@ -9,8 +9,10 @@ import { Search, MapPin, Filter, AlertCircle, CheckCircle, Flag } from "lucide-r
 import { useDebounce } from "@/hooks/use-debounce";
 import { CanvasMap } from "@/components/map/CanvasMap";
 import { MapPlaceDetails } from "@/components/map/MapPlaceDetails";
+import { useLanguage } from "@/lib/language";
 
 export default function MapPage() {
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearch = useDebounce(searchTerm, 400);
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
@@ -44,21 +46,22 @@ export default function MapPage() {
         <div className="w-full md:w-[350px] lg:w-[400px] flex flex-col gap-4 h-[340px] md:h-full shrink-0">
           <div className="space-y-4">
             <div>
-              <h1 className="text-2xl font-display font-bold text-foreground">Explore Places</h1>
-              <p className="text-sm text-muted-foreground">Find accessible locations nearby.</p>
+              <h1 className="text-2xl font-display font-bold text-foreground">{t("Explore Places")}</h1>
+              <p className="text-sm text-muted-foreground">{t("Find accessible locations nearby.")}</p>
             </div>
             
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search places..."
+                  placeholder={t("Search places...")}
+                  aria-label={t("Search places...")}
                   className="pl-9 bg-white shadow-xs rounded-xl h-11"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <Button variant="outline" size="icon" className="shrink-0 h-11 w-11 rounded-xl bg-white shadow-xs">
+              <Button variant="outline" size="icon" className="shrink-0 h-11 w-11 rounded-xl bg-white shadow-xs" aria-label={t("Filter places")}>
                 <Filter className="h-4 w-4" />
               </Button>
             </div>
@@ -69,7 +72,7 @@ export default function MapPage() {
               <div className="p-3 space-y-3">
                 {isError ? (
                   <div className="text-center p-6 text-destructive">
-                    Failed to load places.
+                    {t("Failed to load places.")}
                   </div>
                 ) : isLoading ? (
                   [1, 2, 3, 4].map((i) => (
@@ -84,7 +87,7 @@ export default function MapPage() {
                 ) : places?.length === 0 ? (
                   <div className="text-center p-8 text-muted-foreground flex flex-col items-center gap-3">
                     <MapPin className="h-8 w-8 opacity-20" />
-                    <p>No places found matching your search.</p>
+                    <p>{t("No places found matching your search.")}</p>
                   </div>
                 ) : (
                   places?.map((place) => (
@@ -116,7 +119,7 @@ export default function MapPage() {
                             {place.verificationLabel}
                           </Badge>
                           <Badge variant="outline" className={`text-[10px] px-1.5 h-5 font-medium ${getStatusColor(place.status)}`}>
-                            {place.status}
+                            {t(place.status)}
                           </Badge>
                         </div>
                       </div>

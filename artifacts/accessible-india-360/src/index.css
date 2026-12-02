@@ -94,7 +94,8 @@
   --popover-border: 220 15% 90%;
 
   /* Saffron Orange */
-  --primary: 28 90% 55%;
+  /* Deep saffron keeps white button text above WCAG AA contrast. */
+  --primary: 28 90% 36%;
   --primary-foreground: 0 0% 100%;
 
   /* Deep Indigo */
@@ -112,9 +113,9 @@
   --destructive-foreground: 0 0% 100%;
 
   --input: 220 15% 85%;
-  --ring: 28 90% 55%;
+  --ring: 28 90% 36%;
   
-  --chart-1: 28 90% 55%;
+  --chart-1: 28 90% 36%;
   --chart-2: 220 60% 25%;
   --chart-3: 160 60% 35%;
   --chart-4: 45 90% 50%;
@@ -123,11 +124,11 @@
   --sidebar: 0 0% 100%;
   --sidebar-foreground: 220 25% 10%;
   --sidebar-border: 220 15% 90%;
-  --sidebar-primary: 28 90% 55%;
+  --sidebar-primary: 28 90% 36%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 40 20% 93%;
   --sidebar-accent-foreground: 220 25% 10%;
-  --sidebar-ring: 28 90% 55%;
+  --sidebar-ring: 28 90% 36%;
 
   --app-font-display: 'Bricolage Grotesque', sans-serif;
   --app-font-sans: 'DM Sans', sans-serif;
@@ -168,7 +169,7 @@
   --popover: 220 25% 12%;
   --popover-foreground: 40 33% 98%;
   --popover-border: 220 25% 20%;
-  --primary: 28 90% 55%;
+  --primary: 28 90% 36%;
   --primary-foreground: 0 0% 100%;
   --secondary: 40 20% 93%;
   --secondary-foreground: 220 25% 10%;
@@ -179,15 +180,15 @@
   --destructive: 0 70% 45%;
   --destructive-foreground: 0 0% 100%;
   --input: 220 25% 25%;
-  --ring: 28 90% 55%;
+  --ring: 28 90% 36%;
   --sidebar: 220 25% 12%;
   --sidebar-foreground: 40 33% 98%;
   --sidebar-border: 220 25% 20%;
-  --sidebar-primary: 28 90% 55%;
+  --sidebar-primary: 28 90% 36%;
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 220 25% 20%;
   --sidebar-accent-foreground: 40 33% 98%;
-  --sidebar-ring: 28 90% 55%;
+  --sidebar-ring: 28 90% 36%;
 }
 
 @layer base {
