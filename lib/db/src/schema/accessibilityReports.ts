@@ -42,6 +42,7 @@ export const accessibilityReportsTable = pgTable("accessibility_reports", {
   checklist: jsonb("checklist").$type<AccessibilityChecklist>().notNull(),
   scores: jsonb("scores").$type<AccessibilityReportScores>().notNull(),
   description: text("description").notNull(),
+  reporterName: text("reporter_name"),
   status: text("status").notNull().default("Submitted"),
   photoUrls: text("photo_urls").array().notNull().default([]),
   verificationCount: integer("verification_count").notNull().default(0),

@@ -39,6 +39,7 @@ const mainNavItems = [
 const mobileLabels: Record<string, string> = {
   "Map & Places": "Map",
   "Report Barrier": "Report",
+  Verify: "Verify",
 };
 
 export default function Shell({ children }: { children: React.ReactNode }) {
@@ -92,12 +93,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
         style={{ paddingTop: "env(safe-area-inset-top)" }}
       >
-        <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
-          <div className="flex items-center gap-6">
-            <div className="md:hidden mr-2">
+        <div className="container mx-auto flex min-h-16 items-center justify-between gap-2 px-3 sm:px-4 md:px-6">
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div>
               <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="md:hidden">
+                  <Button variant="ghost" size="icon">
                     <Menu className="h-6 w-6" />
                     <span className="sr-only">{t("Toggle menu")}</span>
                   </Button>
@@ -115,16 +116,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </Sheet>
             </div>
             
-            <div className="hidden md:flex">
+            <div className="flex shrink-0">
               <Logo />
             </div>
 
-            <nav className="hidden md:flex ml-6">
-              <NavLinks />
-            </nav>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
             <LanguageToggle />
             <InstallAppButton />
             {isSignedIn ? (

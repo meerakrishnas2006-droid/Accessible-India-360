@@ -152,6 +152,8 @@ paths:
                 $ref: "#/components/schemas/Place"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /places/{placeId}:
     get:
       operationId: getPlace
@@ -208,6 +210,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Report"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /reports/{reportId}/verify:
     post:
       operationId: verifyReport
@@ -228,6 +232,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Report"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /accessibility-reports:
     get:
       operationId: listAccessibilityReports
@@ -268,6 +274,8 @@ paths:
                 $ref: "#/components/schemas/AccessibilityReport"
         "400":
           $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /accessibility-reports/{reportId}/verify:
     post:
       operationId: verifyAccessibilityReport
@@ -290,6 +298,8 @@ paths:
                 $ref: "#/components/schemas/AccessibilityReport"
         "404":
           $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
   /dashboard/summary:
     get:
       operationId: getDashboardSummary
@@ -650,7 +660,7 @@ components:
         underReview: { type: integer, minimum: 0 }
     AccessibilityReport:
       type: object
-      required: [id, placeId, placeName, checklist, scores, description, status, photoUrls, createdAt, verificationCount, demo]
+      required: [id, placeId, placeName, checklist, scores, description, status, photoUrls, reporterName, createdAt, verificationCount, demo]
       properties:
         id: { type: string }
         placeId: { type: string }
@@ -664,6 +674,7 @@ components:
         photoUrls:
           type: array
           items: { type: string }
+        reporterName: { type: ["string", "null"] }
         createdAt: { type: string }
         verificationCount: { type: integer, minimum: 0 }
         demo: { type: boolean }
@@ -709,6 +720,7 @@ components:
         - severity
         - confidence
         - description
+        - reporterName
         - createdAt
         - verificationCount
         - demo
@@ -725,6 +737,7 @@ components:
         severity: { type: string }
         confidence: { type: integer, minimum: 0, maximum: 100 }
         description: { type: string }
+        reporterName: { type: ["string", "null"] }
         photoUrls:
           type: array
           items: { type: string }

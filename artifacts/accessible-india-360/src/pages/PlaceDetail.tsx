@@ -193,6 +193,9 @@ export default function PlaceDetail() {
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
                               <p className="font-semibold">{t(report.status)}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {t("Reporter")}: {report.reporterName || t("Reporter name unavailable")}
+                              </p>
                               <p className="text-xs text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</p>
                             </div>
                             <Badge variant="outline">{report.verificationCount} verification{report.verificationCount === 1 ? "" : "s"}</Badge>
@@ -262,6 +265,9 @@ export default function PlaceDetail() {
                               {t(report.status)}
                             </Badge>
                           </div>
+                          <p className="text-xs text-muted-foreground">
+                            {t("Reporter")}: {report.reporterName || t("Reporter name unavailable")}
+                          </p>
                           <p className="text-sm text-muted-foreground leading-relaxed">{report.description}</p>
                           <div className="flex flex-wrap gap-2 pt-2 border-t border-border/50">
                             {report.affectedGroups.map(group => (

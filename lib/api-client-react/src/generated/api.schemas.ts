@@ -163,6 +163,8 @@ export interface Report {
      */
   confidence: number;
   description: string;
+  /** @nullable */
+  reporterName: string | null;
   photoUrls?: string[];
   /** @nullable */
   aiAssessment?: string | null;
@@ -289,6 +291,8 @@ export interface AccessibilityReport {
   description: string;
   status: string;
   photoUrls: string[];
+  /** @nullable */
+  reporterName: string | null;
   createdAt: string;
   /** @minimum 0 */
   verificationCount: number;

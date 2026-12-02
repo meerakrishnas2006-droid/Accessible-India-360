@@ -95,6 +95,7 @@ export function MapPlaceDetails({ place, onClose }: { place: Place; onClose: () 
           ) : reports.map((report) => (
             <article key={report.id} className="space-y-1 rounded-lg border p-3">
               <p className="text-sm font-semibold">{report.barrier}</p>
+              <p className="text-xs text-muted-foreground">Reporter: {report.reporterName || "Name unavailable"}</p>
               <p className="whitespace-pre-wrap break-words text-xs text-muted-foreground">{report.description}</p>
               <p className="text-xs font-medium">{report.status} · {report.severity}</p>
             </article>

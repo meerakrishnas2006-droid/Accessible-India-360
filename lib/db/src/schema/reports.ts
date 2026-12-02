@@ -19,6 +19,7 @@ export const reportsTable = pgTable("reports", {
   severity: text("severity").notNull().default("High"),
   confidence: integer("confidence").notNull().default(72),
   description: text("description").notNull(),
+  reporterName: text("reporter_name"),
   photoUrls: text("photo_urls").array().notNull().default([]),
   aiAssessment: text("ai_assessment"),
   recommendation: text("recommendation"),

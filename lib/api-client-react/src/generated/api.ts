@@ -634,7 +634,7 @@ export const createPlace = async (placeInput: PlaceInput, options?: Parameters<t
 
 
 
-export const getCreatePlaceMutationOptions = <TError = ErrorType<BadRequestResponse>,
+export const getCreatePlaceMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,{data: BodyType<PlaceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,{data: BodyType<PlaceInput>}, TContext> => {
 
@@ -663,12 +663,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreatePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof createPlace>>>
     export type CreatePlaceMutationBody = BodyType<PlaceInput>
-    export type CreatePlaceMutationError = ErrorType<BadRequestResponse>
+    export type CreatePlaceMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
 
     /**
  * @summary Register a newly reported location
  */
-export const useCreatePlace = <TError = ErrorType<BadRequestResponse>,
+export const useCreatePlace = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,{data: BodyType<PlaceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createPlace>>,
@@ -866,7 +866,7 @@ export const createReport = async (reportInput: ReportInput, options?: Parameter
 
 
 
-export const getCreateReportMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateReportMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReport>>, TError,{data: BodyType<ReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createReport>>, TError,{data: BodyType<ReportInput>}, TContext> => {
 
@@ -895,12 +895,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateReportMutationResult = NonNullable<Awaited<ReturnType<typeof createReport>>>
     export type CreateReportMutationBody = BodyType<ReportInput>
-    export type CreateReportMutationError = ErrorType<unknown>
+    export type CreateReportMutationError = ErrorType<UnauthorizedResponse>
 
     /**
  * @summary Submit an accessibility report
  */
-export const useCreateReport = <TError = ErrorType<unknown>,
+export const useCreateReport = <TError = ErrorType<UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createReport>>, TError,{data: BodyType<ReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createReport>>,
@@ -938,7 +938,7 @@ export const verifyReport = async (reportId: string,
 
 
 
-export const getVerifyReportMutationOptions = <TError = ErrorType<unknown>,
+export const getVerifyReportMutationOptions = <TError = ErrorType<UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyReport>>, TError,{reportId: string;data: BodyType<VerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyReport>>, TError,{reportId: string;data: BodyType<VerificationInput>}, TContext> => {
 
@@ -967,12 +967,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type VerifyReportMutationResult = NonNullable<Awaited<ReturnType<typeof verifyReport>>>
     export type VerifyReportMutationBody = BodyType<VerificationInput>
-    export type VerifyReportMutationError = ErrorType<unknown>
+    export type VerifyReportMutationError = ErrorType<UnauthorizedResponse>
 
     /**
  * @summary Add a community verification signal
  */
-export const useVerifyReport = <TError = ErrorType<unknown>,
+export const useVerifyReport = <TError = ErrorType<UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyReport>>, TError,{reportId: string;data: BodyType<VerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof verifyReport>>,
@@ -1093,7 +1093,7 @@ export const createAccessibilityReport = async (accessibilityReportInput: Access
 
 
 
-export const getCreateAccessibilityReportMutationOptions = <TError = ErrorType<BadRequestResponse>,
+export const getCreateAccessibilityReportMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAccessibilityReport>>, TError,{data: BodyType<AccessibilityReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createAccessibilityReport>>, TError,{data: BodyType<AccessibilityReportInput>}, TContext> => {
 
@@ -1122,12 +1122,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateAccessibilityReportMutationResult = NonNullable<Awaited<ReturnType<typeof createAccessibilityReport>>>
     export type CreateAccessibilityReportMutationBody = BodyType<AccessibilityReportInput>
-    export type CreateAccessibilityReportMutationError = ErrorType<BadRequestResponse>
+    export type CreateAccessibilityReportMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse>
 
     /**
  * @summary Submit an accessibility checklist for a place
  */
-export const useCreateAccessibilityReport = <TError = ErrorType<BadRequestResponse>,
+export const useCreateAccessibilityReport = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createAccessibilityReport>>, TError,{data: BodyType<AccessibilityReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createAccessibilityReport>>,
@@ -1165,7 +1165,7 @@ export const verifyAccessibilityReport = async (reportId: string,
 
 
 
-export const getVerifyAccessibilityReportMutationOptions = <TError = ErrorType<NotFoundResponse>,
+export const getVerifyAccessibilityReportMutationOptions = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyAccessibilityReport>>, TError,{reportId: string;data: BodyType<AccessibilityReportVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof verifyAccessibilityReport>>, TError,{reportId: string;data: BodyType<AccessibilityReportVerificationInput>}, TContext> => {
 
@@ -1194,12 +1194,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type VerifyAccessibilityReportMutationResult = NonNullable<Awaited<ReturnType<typeof verifyAccessibilityReport>>>
     export type VerifyAccessibilityReportMutationBody = BodyType<AccessibilityReportVerificationInput>
-    export type VerifyAccessibilityReportMutationError = ErrorType<NotFoundResponse>
+    export type VerifyAccessibilityReportMutationError = ErrorType<UnauthorizedResponse | NotFoundResponse>
 
     /**
  * @summary Verify or flag an accessibility checklist
  */
-export const useVerifyAccessibilityReport = <TError = ErrorType<NotFoundResponse>,
+export const useVerifyAccessibilityReport = <TError = ErrorType<UnauthorizedResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof verifyAccessibilityReport>>, TError,{reportId: string;data: BodyType<AccessibilityReportVerificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof verifyAccessibilityReport>>,

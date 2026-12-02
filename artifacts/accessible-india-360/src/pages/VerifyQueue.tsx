@@ -165,6 +165,9 @@ export default function VerifyQueue() {
                     <Badge className="mb-2">Accessibility checklist</Badge>
                     <h2 className="font-display text-xl font-bold">{report.placeName}</h2>
                     <ReportPlaceLocation placeId={report.placeId} />
+                    <p className="text-sm text-muted-foreground">
+                      {t("Reporter")}: {report.reporterName || t("Reporter name unavailable")}
+                    </p>
                     <p className="text-sm text-muted-foreground">Submitted {new Date(report.createdAt).toLocaleDateString()}</p>
                   </div>
                   <Link href={`/places/${report.placeId}`} className="text-sm font-medium text-primary hover:underline">
@@ -253,6 +256,9 @@ export default function VerifyQueue() {
                           at {report.placeName} <ArrowRight className="h-3 w-3" />
                         </Link>
                         <ReportPlaceLocation placeId={report.placeId} />
+                        <p className="text-sm text-muted-foreground">
+                          {t("Reporter")}: {report.reporterName || t("Reporter name unavailable")}
+                        </p>
                       </div>
                       
                       <div className="text-right shrink-0 hidden sm:block">

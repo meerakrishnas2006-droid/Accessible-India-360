@@ -16,7 +16,7 @@ const translations: Record<string, string> = {
   Map: "മാപ്പ്",
   Report: "റിപ്പോർട്ട്",
   "Report Barrier": "തടസ്സം റിപ്പോർട്ട് ചെയ്യുക",
-  Verify: "പരിശോധിക്കുക",
+  Verify: "പരിശോധന",
   Dashboard: "ഡാഷ്ബോർഡ്",
   Knowledge: "അറിവ്",
   "Explore the Map": "മാപ്പ് പരിശോധിക്കുക",
@@ -190,6 +190,13 @@ const translations: Record<string, string> = {
   Join: "ചേരുക",
   "Toggle menu": "മെനു തുറക്കുക",
   "Primary mobile navigation": "പ്രധാന മൊബൈൽ നാവിഗേഷൻ",
+  "Checking sign-in…": "പ്രവേശനം പരിശോധിക്കുന്നു…",
+  "Sign in required": "ലോഗിൻ ആവശ്യമാണ്",
+  "Sign in is required to submit reports and verify community reports.":
+    "റിപ്പോർട്ടുകൾ സമർപ്പിക്കാനും സമൂഹ റിപ്പോർട്ടുകൾ പരിശോധിക്കാനും ലോഗിൻ ചെയ്യണം.",
+  "Create an account": "അക്കൗണ്ട് സൃഷ്ടിക്കുക",
+  Reporter: "റിപ്പോർട്ട് നൽകിയവർ",
+  "Reporter name unavailable": "റിപ്പോർട്ട് നൽകിയയാളുടെ പേര് ലഭ്യമല്ല",
   "In Safari, tap Share, then choose “Add to Home Screen” and confirm.":
     "Safari-യിൽ Share അമർത്തി “Add to Home Screen” തിരഞ്ഞെടുക്കുക, തുടർന്ന് സ്ഥിരീകരിക്കുക.",
   "Use your browser menu and choose “Install app” or “Add to Home Screen”.":

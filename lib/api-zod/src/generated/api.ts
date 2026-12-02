@@ -323,6 +323,7 @@ export const GetPlaceResponse = zod.object({
   "severity": zod.string(),
   "confidence": zod.number().int().min(getPlaceResponseTwoReportsItemConfidenceMin).max(getPlaceResponseTwoReportsItemConfidenceMax),
   "description": zod.string(),
+  "reporterName": zod.string().nullable(),
   "photoUrls": zod.array(zod.string()).optional(),
   "aiAssessment": zod.string().nullish(),
   "recommendation": zod.string().nullish(),
@@ -351,6 +352,7 @@ export const GetPlaceResponse = zod.object({
   "description": zod.string(),
   "status": zod.string(),
   "photoUrls": zod.array(zod.string()),
+  "reporterName": zod.string().nullable(),
   "createdAt": zod.string(),
   "verificationCount": zod.number().int().min(getPlaceResponseTwoAccessibilityReportsItemVerificationCountMin),
   "demo": zod.boolean()
@@ -390,6 +392,7 @@ export const ListReportsResponseItem = zod.object({
   "severity": zod.string(),
   "confidence": zod.number().int().min(listReportsResponseConfidenceMin).max(listReportsResponseConfidenceMax),
   "description": zod.string(),
+  "reporterName": zod.string().nullable(),
   "photoUrls": zod.array(zod.string()).optional(),
   "aiAssessment": zod.string().nullish(),
   "recommendation": zod.string().nullish(),
@@ -437,6 +440,7 @@ export const CreateReportResponse = zod.object({
   "severity": zod.string(),
   "confidence": zod.number().int().min(createReportResponseConfidenceMin).max(createReportResponseConfidenceMax),
   "description": zod.string(),
+  "reporterName": zod.string().nullable(),
   "photoUrls": zod.array(zod.string()).optional(),
   "aiAssessment": zod.string().nullish(),
   "recommendation": zod.string().nullish(),
@@ -475,6 +479,7 @@ export const VerifyReportResponse = zod.object({
   "severity": zod.string(),
   "confidence": zod.number().int().min(verifyReportResponseConfidenceMin).max(verifyReportResponseConfidenceMax),
   "description": zod.string(),
+  "reporterName": zod.string().nullable(),
   "photoUrls": zod.array(zod.string()).optional(),
   "aiAssessment": zod.string().nullish(),
   "recommendation": zod.string().nullish(),
@@ -547,6 +552,7 @@ export const ListAccessibilityReportsResponseItem = zod.object({
   "description": zod.string(),
   "status": zod.string(),
   "photoUrls": zod.array(zod.string()),
+  "reporterName": zod.string().nullable(),
   "createdAt": zod.string(),
   "verificationCount": zod.number().int().min(listAccessibilityReportsResponseVerificationCountMin),
   "demo": zod.boolean()
@@ -648,6 +654,7 @@ export const CreateAccessibilityReportResponse = zod.object({
   "description": zod.string(),
   "status": zod.string(),
   "photoUrls": zod.array(zod.string()),
+  "reporterName": zod.string().nullable(),
   "createdAt": zod.string(),
   "verificationCount": zod.number().int().min(createAccessibilityReportResponseVerificationCountMin),
   "demo": zod.boolean()
@@ -720,6 +727,7 @@ export const VerifyAccessibilityReportResponse = zod.object({
   "description": zod.string(),
   "status": zod.string(),
   "photoUrls": zod.array(zod.string()),
+  "reporterName": zod.string().nullable(),
   "createdAt": zod.string(),
   "verificationCount": zod.number().int().min(verifyAccessibilityReportResponseVerificationCountMin),
   "demo": zod.boolean()

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { GoogleGenAI } from "@google/genai";
-import { Router, type IRouter } from "express";
+import { clerkClient, getAuth } from "@clerk/express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import {
   db,
@@ -45,6 +46,20 @@ import { ObjectStorageService } from "../lib/objectStorage";
 
 const router: IRouter = Router();
 const objectStorageService = new ObjectStorageService();
+
+async function getReporterName(req: Request, res: Response): Promise<string | null> {
+  const { userId } = getAuth(req);
+  if (!userId) {
+    res.status(401).json({ error: "Sign in is required to report or verify." });
+    return null;
+  }
+
+  const user = await clerkClient.users.getUser(userId);
+  const profileName = [user.firstName, user.lastName]
+    .filter((part): part is string => Boolean(part?.trim()))
+    .join(" ");
+  return profileName || user.username?.trim() || "MoveOn member";
+}
 
 const geminiApiKey = process.env.GEMINI_API_KEY;
 const gemini = geminiApiKey
@@ -409,6 +424,7 @@ router.get("/places", async (req, res): Promise<void> => {
 });
 
 router.post("/places", async (req, res): Promise<void> => {
+  if (!(await getReporterName(req, res))) return;
   const parsed = CreatePlaceBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -563,6 +579,8 @@ router.get("/accessibility-reports", async (req, res): Promise<void> => {
 });
 
 router.post("/accessibility-reports", async (req, res): Promise<void> => {
+  const reporterName = await getReporterName(req, res);
+  if (!reporterName) return;
   const parsed = CreateAccessibilityReportBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -586,6 +604,7 @@ router.post("/accessibility-reports", async (req, res): Promise<void> => {
     .values({
       id: `ACCESS-${new Date().getFullYear()}-${randomUUID().slice(0, 6).toUpperCase()}`,
       ...parsed.data,
+      reporterName,
       scores,
       photoUrls: parsed.data.photoUrls ?? [],
       status: "Submitted",
@@ -597,6 +616,7 @@ router.post("/accessibility-reports", async (req, res): Promise<void> => {
 });
 
 router.post("/accessibility-reports/:reportId/verify", async (req, res): Promise<void> => {
+  if (!(await getReporterName(req, res))) return;
   const params = VerifyAccessibilityReportParams.safeParse(req.params);
   const body = VerifyAccessibilityReportBody.safeParse(req.body);
   if (!params.success || !body.success) {
@@ -663,6 +683,8 @@ router.get("/reports", async (req, res): Promise<void> => {
 });
 
 router.post("/reports", async (req, res): Promise<void> => {
+  const reporterName = await getReporterName(req, res);
+  if (!reporterName) return;
   const parsed = CreateReportBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -687,6 +709,7 @@ router.post("/reports", async (req, res): Promise<void> => {
     .values({
       id: `AIR-${new Date().getFullYear()}-${randomUUID().slice(0, 6).toUpperCase()}`,
       ...parsed.data,
+      reporterName,
       photoUrls: parsed.data.photoUrls ?? [],
       status: "Submitted",
       severity: assessment.severity,
@@ -701,6 +724,7 @@ router.post("/reports", async (req, res): Promise<void> => {
 });
 
 router.post("/reports/:reportId/verify", async (req, res): Promise<void> => {
+  if (!(await getReporterName(req, res))) return;
   const params = VerifyReportParams.safeParse(req.params);
   const body = VerifyReportBody.safeParse(req.body);
   if (!params.success || !body.success) {

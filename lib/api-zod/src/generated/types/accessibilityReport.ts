@@ -17,6 +17,8 @@ export interface AccessibilityReport {
   description: string;
   status: string;
   photoUrls: string[];
+  /** @nullable */
+  reporterName: string | null;
   createdAt: string;
   /** @minimum 0 */
   verificationCount: number;

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { ClerkProvider, SignIn, SignUp, Show, useClerk } from '@clerk/react';
+import { ClerkProvider, SignIn, SignUp, SignInButton, SignUpButton, Show, useClerk, useUser } from '@clerk/react';
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { Switch, Route, useLocation, Router as WouterRouter, Redirect } from 'wouter';
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { Toaster } from '@/components/ui/toaster';
+import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { ErrorBoundary } from '@/components/error-boundary';
 
@@ -120,6 +121,46 @@ function SignUpPage() {
   );
 }
 
+function AuthRequired({ children }: { children: React.ReactNode }) {
+  const { isLoaded, isSignedIn } = useUser();
+  const { t } = useLanguage();
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-[35vh] items-center justify-center text-sm text-muted-foreground" role="status" aria-live="polite">
+        {t("Checking sign-in…")}
+      </div>
+    );
+  }
+
+  if (isSignedIn) return <>{children}</>;
+
+  return (
+    <section className="mx-auto flex w-full max-w-xl flex-col items-center gap-4 rounded-2xl border bg-card p-8 text-center shadow-sm">
+      <h1 className="text-2xl font-display font-bold">{t("Sign in required")}</h1>
+      <p className="text-muted-foreground">
+        {t("Sign in is required to submit reports and verify community reports.")}
+      </p>
+      <div className="flex flex-wrap justify-center gap-3">
+        <SignInButton mode="modal" forceRedirectUrl={window.location.href}>
+          <Button>{t("Log in")}</Button>
+        </SignInButton>
+        <SignUpButton mode="modal" forceRedirectUrl={window.location.href}>
+          <Button variant="outline">{t("Create an account")}</Button>
+        </SignUpButton>
+      </div>
+    </section>
+  );
+}
+
+function ProtectedReportRoute() {
+  return <AuthRequired><ReportWizard /></AuthRequired>;
+}
+
+function ProtectedVerifyRoute() {
+  return <AuthRequired><VerifyQueue /></AuthRequired>;
+}
+
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
   const queryClient = useQueryClient();
@@ -214,8 +255,8 @@ function ClerkProviderWithRoutes() {
                       <Route path="/" component={HomePage} />
                       <Route path="/map" component={MapPage} />
                       <Route path="/places/:id" component={PlaceDetail} />
-                      <Route path="/report" component={ReportWizard} />
-                      <Route path="/verify" component={VerifyQueue} />
+                      <Route path="/report" component={ProtectedReportRoute} />
+                      <Route path="/verify" component={ProtectedVerifyRoute} />
                       <Route path="/dashboard" component={Dashboard} />
                       <Route path="/knowledge" component={KnowledgeBase} />
                       <Route path="/notifications" component={NotificationsPage} />

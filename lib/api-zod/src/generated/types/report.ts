@@ -21,6 +21,8 @@ export interface Report {
      */
   confidence: number;
   description: string;
+  /** @nullable */
+  reporterName: string | null;
   photoUrls?: string[];
   /** @nullable */
   aiAssessment?: string | null;
